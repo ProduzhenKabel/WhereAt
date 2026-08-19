@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>WhereAt - Google Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <style>
+    :root {
+      --bg: #0c1117;
+      --surface: #111827;
+      --surface-2: #1a2332;
+      --surface-3: #243041;
+      --text: #eef2ff;
+      --muted: #9fb0c7;
+      --border: rgba(255,255,255,0.08);
+      --primary: #4f9cff;
+      --primary-strong: #267dff;
+      --success: #1fc77a;
+      --danger: #ff6b6b;
+      --shadow: 0 18px 40px rgba(0,0,0,0.28);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: Inter, system-ui, sans-serif;
+      background: radial-gradient(circle at top, #162133 0%, var(--bg) 48%);
+      color: var(--text);
+      overflow: hidden;
+    }
+    button, input { font: inherit; }
+    .app { height: 100dvh; position: relative; }
+    #map { position: absolute; inset: 0; z-index: 1; }
+    .overlay-top {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 500;
+      padding: max(12px, env(safe-area-inset-top)) 12px 0;
+      pointer-events: none;
+    }
+    .topbar {
+      pointer-events: auto;
+      display: flex; gap: 10px; align-items: center; justify-content: space-between;
+      background: rgba(12,17,23,0.82); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 20px; padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 14px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--primary), #7ac7ff);
+      color: white; font-weight: 800;
+    }
+    .brand-text strong, .user-meta strong { display: block; font-size: 14px; }
+    .brand-text span, .user-meta span { color: var(--muted); font-size: 12px; }
+    .user-meta { min-width: 170px; }
+    .social-settings { display: grid; gap: 5px; margin-top: 5px; }
+    .social-row { display: flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 11px; color: var(--muted); }
+    .social-row .social-value { color: var(--text); overflow: hidden; text-overflow: ellipsis; max-width: 105px; }
+    .social-set { border: 0; background: none; color: #9cc3ff; cursor: pointer; padding: 0; font: inherit; font-weight: 700; }
+    .premium-badge { color: #ffd66b; font-size: 10px; font-weight: 800; margin-left: 4px; }
+    .response-socials { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .social-chip { padding: 5px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-size: 11px; }
+    .premium-price { font-size: 30px; font-weight: 800; margin: 8px 0 16px; }
+    .premium-price span { font-size: 13px; font-weight: 500; color: var(--muted); }
+    .actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      border: none; border-radius: 14px; padding: 12px 14px; min-height: 44px;
+      background: var(--surface-3); color: var(--text); cursor: pointer;
+    }
+    .btn.primary { background: var(--primary); color: white; font-weight: 700; }
+    .btn.ghost { background: rgba(255,255,255,0.05); }
+    .btn.danger { background: rgba(255,107,107,0.14); color: #ffd2d2; }
+    .fab {
+      position: absolute; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 520;
+      width: 56px; height: 56px; border-radius: 50%; border: none;
+      background: var(--primary); color: white; font-size: 28px; box-shadow: var(--shadow);
+      display: none;
+    }
+    .sheet, .auth-screen, .toast {
+      position: absolute; left: 12px; right: 12px; z-index: 550;
+    }
+    .sheet {
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      background: rgba(17,24,39,0.96); border: 1px solid var(--border); border-radius: 22px;
+      padding: 16px; box-shadow: var(--shadow); backdrop-filter: blur(18px);
+      max-height: 48dvh; overflow: auto; display: none;
+    }
+    .sheet.open { display: block; }
+    .auth-screen {
+      inset: 0; margin: auto; max-width: 480px; height: fit-content;
+      background: rgba(12,17,23,0.92); border: 1px solid var(--border); border-radius: 28px;
+      padding: 22px; box-shadow: var(--shadow); backdrop-filter: blur(16px);
+    }
+    .auth-screen h1 { margin: 0 0 8px; font-size: 30px; }
+    .auth-screen p { margin: 0 0 18px; color: var(--muted); line-height: 1.5; }
+    .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 14px; }
+    .auth-note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+    .google-btn {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px;
+      background: white; color: #111827; font-weight: 700;
+    }
+    .field { display: grid; gap: 8px; margin-top: 12px; }
+    .field label { font-size: 13px; color: var(--muted); }
+    .field input {
+      width: 100%; min-height: 48px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); padding: 0 14px;
+    }
+    .muted-link {
+      margin-top: 12px; background: none; border: none; color: #9cc3ff; padding: 0; cursor: pointer;
+    }
+    .sheet h2 { margin: 0 0 6px; font-size: 18px; }
+    .meta { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    .response-row, .pin-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 0; border-top: 1px solid var(--border);
+    }
+    .response-row:first-child, .pin-row:first-child { border-top: 0; }
+    .chip-row { display: flex; gap: 8px; margin: 12px 0 14px; flex-wrap: wrap; }
+    .chip {
+      padding: 9px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .chip.going { color: #96ffd0; background: rgba(31,199,122,0.12); }
+    .chip.not-going { color: #ffc1c1; background: rgba(255,107,107,0.12); }
+    .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .toast {
+      bottom: calc(170px + env(safe-area-inset-bottom)); background: rgba(17,24,39,0.96);
+      border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px;
+      box-shadow: var(--shadow); display: none;
+    }
+    .toast.show { display: block; }
+
+    .pin-modal {
+      position: fixed; inset: 0; z-index: 1000; display: none; place-items: center;
+      padding: 20px; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px);
+    }
+    .pin-modal.open { display: grid; }
+    .pin-modal-card {
+      width: min(100%, 420px); background: rgba(17,24,39,0.98);
+      border: 1px solid var(--border); border-radius: 22px; padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .pin-modal-card h2 { margin: 0 0 6px; font-size: 20px; }
+    .pin-modal-card p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .pin-modal-card textarea {
+      width: 100%; min-height: 110px; resize: vertical; border-radius: 14px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 12px 14px; outline: none;
+    }
+    .pin-modal-card textarea:focus { border-color: var(--primary); }
+    .pin-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .hidden { display: none !important; }
+    .setup-box {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: #101723; color: var(--text);
+    }
+    .popup-box { min-width: 180px; }
+    .popup-box strong { display: block; margin-bottom: 6px; }
+    .popup-box small { color: var(--muted); display: block; margin-bottom: 8px; }
+    .popup-box .counts { display: flex; gap: 8px; font-size: 12px; margin-bottom: 10px; }
+    .popup-box .counts span { background: var(--surface-2); padding: 6px 8px; border-radius: 999px; }
+    .popup-box .mini-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+    @media (min-width: 860px) {
+      .sheet { left: auto; width: 380px; top: 86px; right: 12px; bottom: 12px; max-height: none; }
+      .toast { left: auto; width: 340px; right: 12px; bottom: 12px; }
+      .auth-screen { top: 50%; transform: translateY(-50%); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="map"></div>
+
+    <div class="overlay-top">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo">W</div>
+          <div class="brand-text">
+            <strong>Kavala</strong>
+            <span>Tap map to drop a 30-minute pin</span>
+          </div>
+        </div>
+        <div class="actions">
+          <div class="user-meta hidden" id="userMeta"></div>
+          <button class="btn primary hidden" id="premiumBtn">Go Premium · $3.99/mo</button>
+          <button class="btn ghost hidden" id="logoutBtn">Log out</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="fab hidden" id="recenterBtn" aria-label="Recenter map">◎</button>
+
+    <section class="auth-screen" id="authScreen">
+      <h1>Drop a pin. See who’s down.</h1>
+      <p>Fast Google sign-in, no passwords, then you’re straight into the map.</p>
+      <div class="auth-card">
+        <button class="btn google-btn" id="googleBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.25-.95 2.31-2 3.03l3.23 2.5c1.88-1.73 2.97-4.28 2.97-7.32 0-.72-.06-1.42-.19-2.1H12z"></path><path fill="#4285F4" d="M12 22c2.7 0 4.96-.9 6.61-2.44l-3.23-2.5c-.9.6-2.04.95-3.38.95-2.6 0-4.8-1.76-5.58-4.12H3.08v2.58A10 10 0 0 0 12 22z"></path><path fill="#FBBC05" d="M6.42 13.89A5.98 5.98 0 0 1 6.1 12c0-.66.11-1.3.32-1.89V7.53H3.08A10 10 0 0 0 2 12c0 1.61.39 3.13 1.08 4.47l3.34-2.58z"></path><path fill="#34A853" d="M12 5.99c1.47 0 2.8.5 3.84 1.48l2.88-2.88C16.95 2.94 14.69 2 12 2A10 10 0 0 0 3.08 7.53l3.34 2.58C7.2 7.75 9.4 5.99 12 5.99z"></path></svg>
+          Continue with Google
+        </button>
+        <div class="setup-box hidden" id="setupBox">
+          <div class="field">
+            <label for="usernameInput">Pick a username</label>
+            <input id="usernameInput" maxlength="24" placeholder="mike_22" />
+          </div>
+          <button class="btn primary" id="saveUsernameBtn" style="width:100%; margin-top:12px;">Save username</button>
+        </div>
+        <div class="auth-note">You will need Google enabled in Supabase Auth and your deployed URL added to the redirect allow list.</div>
+      </div>
+    </section>
+
+    <aside class="sheet" id="pinCard"></aside>
+
+    <div class="pin-modal" id="pinModal" aria-hidden="true">
+      <div class="pin-modal-card" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+        <h2 id="pinModalTitle">Drop a pin</h2>
+        <p>What are you doing here? This message will appear when someone opens your pin.</p>
+        <textarea id="pinTextInput" maxlength="200" placeholder="e.g. At the beach rn"></textarea>
+        <div class="pin-modal-actions">
+          <button class="btn ghost" id="cancelPinBtn" type="button">Cancel</button>
+          <button class="btn primary" id="dropPinBtn" type="button">Drop Pin</button>
+        </div>
+      </div>
+    </div>
+    <div class="pin-modal" id="premiumModal" aria-hidden="true">
+      <div class="pin-modal-card" role="dialog" aria-modal="true" aria-labelledby="premiumModalTitle">
+        <h2 id="premiumModalTitle">Kavala Premium</h2>
+        <p>See the Instagram and Snapchat usernames of people responding to your pins.</p>
+        <div class="premium-price">$3.99 <span>/ month</span></div>
+        <div class="pin-modal-actions">
+          <button class="btn ghost" id="closePremiumBtn" type="button">Not now</button>
+          <button class="btn primary" id="startPremiumBtn" type="button">Continue to checkout</button>
+        </div>
+        <p class="auth-note" style="margin-top:12px;">You can manage or cancel your subscription from your account.</p>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://uqvljyvrxtabhrqgxeyz.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVxdmxqeXZyeHRhYmhycWd4ZXl6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU2NzY5NDYsImV4cCI6MjEwMTI1Mjk0Nn0.qY1ADDQ5VJQVe1o-9ixNArRavuPS_xc1zqu-2wTqxHM';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let map;
+    let currentUser = null;
+    let currentProfile = null;
+    let markersLayer;
+    let selectedPinId = null;
+    let pinsCache = [];
+    let realtimeChannels = [];
+    let toastTimer = null;
+
+    const authScreen = document.getElementById('authScreen');
+    const googleBtn = document.getElementById('googleBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const premiumBtn = document.getElementById('premiumBtn');
+    const userMeta = document.getElementById('userMeta');
+    const pinCard = document.getElementById('pinCard');
+    const toast = document.getElementById('toast');
+    const recenterBtn = document.getElementById('recenterBtn');
+    const setupBox = document.getElementById('setupBox');
+    const usernameInput = document.getElementById('usernameInput');
+    const saveUsernameBtn = document.getElementById('saveUsernameBtn');
+    const pinModal = document.getElementById('pinModal');
+    const pinTextInput = document.getElementById('pinTextInput');
+    const cancelPinBtn = document.getElementById('cancelPinBtn');
+    const dropPinBtn = document.getElementById('dropPinBtn');
+    const premiumModal = document.getElementById('premiumModal');
+    const closePremiumBtn = document.getElementById('closePremiumBtn');
+    const startPremiumBtn = document.getElementById('startPremiumBtn');
+    let pendingPinLocation = null;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function formatRelativeExpiry(expiresAt) {
+      const diffMs = new Date(expiresAt) - new Date();
+      const mins = Math.max(0, Math.ceil(diffMs / 60000));
+      return mins <= 1 ? 'Expires in under 1 min' : `Expires in ${mins} min`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>'"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;' }[c]));
+    }
+
+    function initMap() {
+      map = L.map('map', { zoomControl: false }).setView([30.1766, -85.8055], 14);
+      L.control.zoom({ position: 'bottomright' }).addTo(map);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+      markersLayer = L.layerGroup().addTo(map);
+
+      map.on('click', (e) => {
+        if (!currentUser || !currentProfile?.username) {
+          showToast('Sign in and finish your username first.');
+          return;
+        }
+        openPinModal(e.latlng.lat, e.latlng.lng);
+      });
+
+      recenterBtn.addEventListener('click', locateUser);
+    }
+
+    function locateUser() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => map.setView([pos.coords.latitude, pos.coords.longitude], 16),
+        () => {},
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 }
+      );
+    }
+
+    async function signInWithGoogle() {
+  const redirectTo = window.location.origin + window.location.pathname;
+
+  const { error } = await supabaseClient.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo
+    }
+  });
+
+  if (error) {
+    console.error('Google sign-in error:', error);
+    showToast(error.message);
+  }
+}
+
+    async function signOut() {
+      await supabaseClient.auth.signOut();
+      currentUser = null;
+      currentProfile = null;
+      selectedPinId = null;
+      pinsCache = [];
+      resetRealtime();
+      renderAuthState();
+      renderPins();
+      pinCard.classList.remove('open');
+      pinCard.innerHTML = '';
+    }
+
+    function renderAuthState() {
+      const loggedIn = !!currentUser;
+      authScreen.classList.toggle('hidden', loggedIn && !!currentProfile?.username);
+      googleBtn.classList.toggle('hidden', loggedIn);
+      setupBox.classList.toggle('hidden', !(loggedIn && !currentProfile?.username));
+      logoutBtn.classList.toggle('hidden', !loggedIn);
+      premiumBtn.classList.toggle('hidden', !loggedIn);
+      premiumBtn.textContent = currentProfile?.is_premium ? 'Manage Premium' : 'Go Premium · $3.99/mo';
+      userMeta.classList.toggle('hidden', !loggedIn);
+      recenterBtn.classList.toggle('hidden', !loggedIn);
+
+      if (loggedIn) {
+        const instagram = currentProfile?.instagram_username;
+        const snapchat = currentProfile?.snapchat_username;
+        userMeta.innerHTML = `
+          <strong>${escapeHtml(currentProfile?.username || currentUser.user_metadata?.full_name || 'Signed in')}${currentProfile?.is_premium ? '<span class="premium-badge">PREMIUM</span>' : ''}</strong>
+          <span>${escapeHtml(currentUser.email || 'Google account')}</span>
+          <div class="social-settings">
+            <div class="social-row">Instagram: <span class="social-value">${instagram ? '@' + escapeHtml(instagram) : 'Not set'}</span> <button class="social-set" onclick="window.whereAtSetSocial('instagram')">${instagram ? 'Edit' : 'Set'}</button></div>
+            <div class="social-row">Snapchat: <span class="social-value">${snapchat ? '@' + escapeHtml(snapchat) : 'Not set'}</span> <button class="social-set" onclick="window.whereAtSetSocial('snapchat')">${snapchat ? 'Edit' : 'Set'}</button></div>
+          </div>`;
+      } else {
+        userMeta.innerHTML = '';
+      }
+    }
+
+    async function fetchProfile() {
+      if (!currentUser) return null;
+
+      const [{ data: profile, error: profileError }, { data: socials, error: socialsError }] = await Promise.all([
+        supabaseClient
+          .from('profiles')
+          .select('*')
+          .eq('id', currentUser.id)
+          .maybeSingle(),
+        supabaseClient
+          .from('profile_socials')
+          .select('instagram_username,snapchat_username')
+          .eq('user_id', currentUser.id)
+          .maybeSingle()
+      ]);
+
+      if (profileError) {
+        showToast(profileError.message);
+        return null;
+      }
+      if (socialsError) {
+        showToast(socialsError.message);
+        return null;
+      }
+
+      return {
+        ...(profile || {}),
+        instagram_username: socials?.instagram_username || null,
+        snapchat_username: socials?.snapchat_username || null
+      };
+    }
+
+    async function saveUsername() {
+      const username = usernameInput.value.trim().toLowerCase();
+      if (!/^[a-z0-9_]{3,24}$/.test(username)) {
+        showToast('Use 3-24 letters, numbers, or underscore.');
+        return;
+      }
+      const { error } = await supabaseClient
+        .from('profiles')
+        .update({ username })
+        .eq('id', currentUser.id);
+      if (error) {
+        showToast(error.message);
+        return;
+      }
+      currentProfile = await fetchProfile();
+      renderAuthState();
+      await loadPins();
+      showToast('Username saved.');
+    }
+
+    function openPremiumModal() {
+      if (!currentUser) return;
+      if (currentProfile?.is_premium) {
+        openCustomerPortal();
+        return;
+      }
+      premiumModal.classList.add('open');
+      premiumModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closePremiumModal() {
+      premiumModal.classList.remove('open');
+      premiumModal.setAttribute('aria-hidden', 'true');
+    }
+
+    async function getAccessToken() {
+      const { data } = await supabaseClient.auth.getSession();
+      return data.session?.access_token || null;
+    }
+
+    async function startPremiumCheckout() {
+      const token = await getAccessToken();
+      if (!token) {
+        showToast('Please sign in first.');
+        return;
+      }
+      startPremiumBtn.disabled = true;
+      const response = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      const body = await response.json().catch(() => ({}));
+      startPremiumBtn.disabled = false;
+      if (!response.ok || !body.url) {
+        showToast(body.error || 'Could not start checkout.');
+        return;
+      }
+      window.location.href = body.url;
+    }
+
+    async function openCustomerPortal() {
+      const token = await getAccessToken();
+      if (!token) return;
+      const response = await fetch('/api/create-portal-session', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok || !body.url) {
+        showToast(body.error || 'Could not open subscription management.');
+        return;
+      }
+      window.location.href = body.url;
+    }
+
+    async function refreshProfileAfterCheckout() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('premium') === 'success') {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        currentProfile = await fetchProfile();
+        renderAuthState();
+        showToast('Payment received. Premium will activate shortly.');
+      } else if (params.get('premium') === 'cancelled') {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        showToast('Checkout cancelled.');
+      }
+    }
+
+    async function saveSocial(platform) {
+      if (!currentUser) return;
+
+      const label = platform === 'instagram' ? 'Instagram' : 'Snapchat';
+      const current = currentProfile?.[platform + '_username'] || '';
+      const entered = prompt(`Enter your ${label} username (without @). Leave blank to remove it.`, current);
+      if (entered === null) return;
+
+      const username = entered.trim().replace(/^@+/, '');
+      if (username && !/^[A-Za-z0-9._-]{1,50}$/.test(username)) {
+        showToast(`Invalid ${label} username.`);
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from('profile_socials')
+        .upsert({
+          user_id: currentUser.id,
+          [platform + '_username']: username || null
+        }, { onConflict: 'user_id' });
+
+      if (error) {
+        showToast(error.message);
+        return;
+      }
+
+      currentProfile = await fetchProfile();
+      renderAuthState();
+      showToast(username ? `${label} saved.` : `${label} removed.`);
+    }
+
+    function openPinModal(latitude, longitude) {
+      pendingPinLocation = { latitude, longitude };
+      pinTextInput.value = '';
+      pinModal.classList.add('open');
+      pinModal.setAttribute('aria-hidden', 'false');
+      setTimeout(() => pinTextInput.focus(), 0);
+    }
+
+    function closePinModal() {
+      pendingPinLocation = null;
+      pinModal.classList.remove('open');
+      pinModal.setAttribute('aria-hidden', 'true');
+      pinTextInput.value = '';
+    }
+
+    async function submitPin() {
+      if (!pendingPinLocation || !currentUser) return;
+
+      const pinText = pinTextInput.value.trim();
+      if (!pinText) {
+        showToast('Write something for your pin.');
+        pinTextInput.focus();
+        return;
+      }
+
+      dropPinBtn.disabled = true;
+      const { latitude, longitude } = pendingPinLocation;
+      const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+
+      const { error } = await supabaseClient.from('pins').insert({
+        user_id: currentUser.id,
+        latitude,
+        longitude,
+        pin_text: pinText,
+        expires_at: expiresAt
+      });
+
+      dropPinBtn.disabled = false;
+
+      if (error) {
+        showToast(error.message);
+        return;
+      }
+
+      closePinModal();
+      showToast('Pin dropped for 30 minutes.');
+      await loadPins();
+    }
+
+    async function respondToPin(pinId, status) {
+      if (!currentUser) return;
+      const { error } = await supabaseClient.from('pin_responses').upsert({
+        pin_id: pinId,
+        user_id: currentUser.id,
+        status,
+        created_at: new Date().toISOString()
+      });
+      if (error) {
+        showToast(error.message);
+        return;
+      }
+      showToast(status === 'going' ? 'Marked as going.' : 'Marked as not going.');
+      await loadPins();
+    }
+
+    async function deletePin(pinId) {
+      const { error } = await supabaseClient.from('pins').delete().eq('id', pinId).eq('user_id', currentUser.id);
+      if (error) {
+        showToast(error.message);
+        return;
+      }
+      selectedPinId = null;
+      pinCard.classList.remove('open');
+      pinCard.innerHTML = '';
+      showToast('Pin removed.');
+      await loadPins();
+    }
+
+    async function loadPins() {
+      if (!currentUser) {
+        pinsCache = [];
+        renderPins();
+        return;
+      }
+      const { data, error } = await supabaseClient
+        .from('pins_with_responses')
+        .select('*')
+        .gt('expires_at', new Date().toISOString())
+        .order('created_at', { ascending: false });
+      if (error) {
+        showToast(error.message);
+        return;
+      }
+      pinsCache = data || [];
+      renderPins();
+      if (selectedPinId) {
+        const pin = pinsCache.find((p) => p.id === selectedPinId);
+        if (pin) renderPinCard(pin);
+        else {
+          pinCard.classList.remove('open');
+          pinCard.innerHTML = '';
+        }
+      }
+    }
+
+    function renderPins() {
+      markersLayer.clearLayers();
+      pinsCache.forEach((pin) => {
+        const marker = L.marker([pin.latitude, pin.longitude]).addTo(markersLayer);
+        marker.bindPopup(`
+          <div class="popup-box">
+            <strong>@${escapeHtml(pin.creator_username)}</strong>
+            ${pin.pin_text ? `<div class="pin-text">${escapeHtml(pin.pin_text)}</div>` : ''}
+            <small>${escapeHtml(formatRelativeExpiry(pin.expires_at))}</small>
+            <div class="counts">
+              <span>Going ${pin.going_count}</span>
+              <span>No ${pin.not_going_count}</span>
+            </div>
+            <div class="mini-actions">
+              <button class="btn primary" onclick="window.whereAtRespond('${pin.id}','going')">Going</button>
+              <button class="btn ghost" onclick="window.whereAtRespond('${pin.id}','not going')">No</button>
+            </div>
+          </div>
+        `);
+        marker.on('click', () => {
+          selectedPinId = pin.id;
+          renderPinCard(pin);
+        });
+      });
+    }
+
+    function renderPinCard(pin) {
+      const responses = Array.isArray(pin.responses) ? pin.responses : [];
+      const responseRows = responses.length
+        ? responses.map((r) => {
+            const socials = currentProfile?.is_premium
+              ? `
+                <div class="response-socials">
+                  ${r.instagram_username ? `<span class="social-chip">Instagram @${escapeHtml(r.instagram_username)}</span>` : ''}
+                  ${r.snapchat_username ? `<span class="social-chip">Snapchat @${escapeHtml(r.snapchat_username)}</span>` : ''}
+                </div>`
+              : '';
+            return `
+              <div class="response-row">
+                <div>
+                  <strong>@${escapeHtml(r.username || 'user')}</strong>
+                  ${socials}
+                </div>
+                <div class="chip ${r.status === 'going' ? 'going' : 'not-going'}">${r.status === 'going' ? 'Going' : 'No'}</div>
+              </div>
+            `;
+          }).join('')
+        : '<div class="empty">No responses yet.</div>';
+
+      const ownPin = currentUser && pin.user_id === currentUser.id;
+      pinCard.innerHTML = `
+        <h2>@${escapeHtml(pin.creator_username)}</h2>
+        ${pin.pin_text ? `<div style="margin:0 0 12px; line-height:1.5;">${escapeHtml(pin.pin_text)}</div>` : ''}
+        <div class="meta">${escapeHtml(formatRelativeExpiry(pin.expires_at))}</div>
+        <div class="chip-row">
+          <div class="chip going">Going ${pin.going_count}</div>
+          <div class="chip not-going">No ${pin.not_going_count}</div>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn primary" onclick="window.whereAtRespond('${pin.id}','going')">Going</button>
+          <button class="btn ghost" onclick="window.whereAtRespond('${pin.id}','not going')">No</button>
+        </div>
+        ${ownPin ? `<button class="btn danger" style="width:100%; margin-top:10px;" onclick="window.whereAtDelete('${pin.id}')">Delete my pin</button>` : ''}
+        <div style="margin-top:14px;">
+          <h2 style="font-size:15px; margin-bottom:8px;">Who responded</h2>
+          ${responseRows}
+        </div>
+      `;
+      pinCard.classList.add('open');
+    }
+
+    function resetRealtime() {
+      realtimeChannels.forEach((channel) => supabaseClient.removeChannel(channel));
+      realtimeChannels = [];
+    }
+
+    function initRealtime() {
+      resetRealtime();
+      const pinsChannel = supabaseClient
+        .channel('whereat-pins')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'pins' }, () => loadPins())
+        .subscribe();
+      const responsesChannel = supabaseClient
+        .channel('whereat-responses')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'pin_responses' }, () => loadPins())
+        .subscribe();
+      realtimeChannels.push(pinsChannel, responsesChannel);
+    }
+
+    async function bootstrapAuth() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      currentUser = session?.user || null;
+      currentProfile = currentUser ? await fetchProfile() : null;
+      renderAuthState();
+      if (currentUser && currentProfile?.username) {
+        initRealtime();
+        await loadPins();
+      }
+    }
+
+    googleBtn.addEventListener('click', signInWithGoogle);
+    logoutBtn.addEventListener('click', signOut);
+    premiumBtn.addEventListener('click', openPremiumModal);
+    closePremiumBtn.addEventListener('click', closePremiumModal);
+    startPremiumBtn.addEventListener('click', startPremiumCheckout);
+    premiumModal.addEventListener('click', (e) => { if (e.target === premiumModal) closePremiumModal(); });
+    saveUsernameBtn.addEventListener('click', saveUsername);
+    cancelPinBtn.addEventListener('click', closePinModal);
+    dropPinBtn.addEventListener('click', submitPin);
+    pinTextInput.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') submitPin();
+      if (e.key === 'Escape') closePinModal();
+    });
+    pinModal.addEventListener('click', (e) => {
+      if (e.target === pinModal) closePinModal();
+    });
+
+    window.whereAtRespond = (pinId, status) => respondToPin(pinId, status);
+    window.whereAtDelete = (pinId) => deletePin(pinId);
+    window.whereAtSetSocial = (platform) => saveSocial(platform);
+
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      currentUser = session?.user || null;
+      setTimeout(async () => {
+        currentProfile = currentUser ? await fetchProfile() : null;
+        renderAuthState();
+        if (currentUser && currentProfile?.username) {
+          initRealtime();
+          await loadPins();
+        } else {
+          resetRealtime();
+          pinsCache = [];
+          renderPins();
+        }
+      }, 0);
+    });
+
+    initMap();
+    locateUser();
+    bootstrapAuth();
+    refreshProfileAfterCheckout();
+    setInterval(() => loadPins(), 15000);
+  </script>
+</body>
+</html>
