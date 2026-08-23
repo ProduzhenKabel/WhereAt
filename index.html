@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>WhereAt - Google Edition</title>
+  <title>Kavala</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -48,6 +48,7 @@
       background: rgba(12,17,23,0.82); backdrop-filter: blur(14px);
       border: 1px solid var(--border); border-radius: 18px; padding: 8px 10px;
       box-shadow: var(--shadow);
+      flex-wrap: wrap;
     }
     .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
     .logo {
@@ -62,19 +63,21 @@
     .brand-text span, .user-meta span { color: var(--muted); font-size: 11px; }
     .brand-text span {
       display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      max-width: 46vw;
+      max-width: 42vw;
     }
-    .user-meta { min-width: 0; max-width: 46vw; }
+    .user-meta { min-width: 0; max-width: 40vw; }
     .user-meta strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .user-meta > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
     .social-settings { display: grid; gap: 5px; margin-top: 5px; }
     .social-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 10px; color: var(--muted); }
-    .social-row .social-value { color: var(--text); overflow: hidden; text-overflow: ellipsis; max-width: 80px; }
+    .social-row .social-value { color: var(--text); overflow: hidden; text-overflow: ellipsis; max-width: 70px; }
     .social-set { border: 0; background: none; color: #9cc3ff; cursor: pointer; padding: 4px 0; font: inherit; font-size: 10px; font-weight: 700; }
     .premium-badge { color: #ffd66b; font-size: 9px; font-weight: 800; margin-left: 4px; }
     .response-socials { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
     .social-chip { padding: 5px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-size: 11px; }
-    .actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+    .premium-price { font-size: 28px; font-weight: 800; margin: 8px 0 16px; }
+    .premium-price span { font-size: 13px; font-weight: 500; color: var(--muted); }
+    .actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; }
     .btn {
       border: none; border-radius: 14px; padding: 10px 12px; min-height: 40px;
       background: var(--surface-3); color: var(--text); cursor: pointer;
@@ -83,6 +86,7 @@
     .btn.primary { background: var(--primary); color: white; font-weight: 700; }
     .btn.ghost { background: rgba(255,255,255,0.05); }
     .btn.danger { background: rgba(255,107,107,0.14); color: #ffd2d2; }
+    #premiumBtn { font-size: 12px; padding: 9px 10px; }
     .fab {
       position: absolute; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 520;
       width: 52px; height: 52px; border-radius: 50%; border: none;
@@ -184,15 +188,21 @@
     .popup-box .mini-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
 
-    /* Small phones: tighten things further and drop the tagline so the topbar never crowds */
+    /* Small phones: tighten further, hide tagline, shrink the premium button text */
     @media (max-width: 380px) {
       .overlay-top { padding: max(8px, env(safe-area-inset-top)) 8px 0; }
       .topbar { padding: 7px 8px; border-radius: 16px; }
       .logo { width: 30px; height: 30px; border-radius: 10px; font-size: 14px; }
       .brand-text span { display: none; }
       .btn { padding: 9px 10px; min-height: 38px; font-size: 12px; }
+      #premiumBtn { font-size: 11px; padding: 8px 9px; }
       .auth-screen { padding: 14px; border-radius: 20px; }
       .auth-screen h1 { font-size: 22px; }
+    }
+
+    /* Extra-narrow phones: shorten "Go Premium · $3.99/mo" to just the icon/price via JS-set text, but as a CSS fallback keep it wrapping cleanly */
+    @media (max-width: 340px) {
+      .user-meta { max-width: 34vw; }
     }
 
     /* Short viewports (landscape phones / small screens with keyboard open) */
@@ -208,6 +218,7 @@
       .auth-screen { top: 50%; bottom: auto; transform: translateY(-50%); margin: 0 auto; }
       .brand-text span { max-width: 220px; }
       .user-meta { max-width: 220px; }
+      #premiumBtn { font-size: 13px; padding: 12px 14px; }
     }
   </style>
 </head>
@@ -220,12 +231,13 @@
         <div class="brand">
           <div class="logo">W</div>
           <div class="brand-text">
-            <strong>WhereAt</strong>
+            <strong>Kavala</strong>
             <span>Tap map to drop a 30-minute pin</span>
           </div>
         </div>
         <div class="actions">
           <div class="user-meta hidden" id="userMeta"></div>
+          <button class="btn primary hidden" id="premiumBtn">Go Premium · $3.99/mo</button>
           <button class="btn ghost hidden" id="logoutBtn">Log out</button>
         </div>
       </div>
@@ -265,6 +277,18 @@
         </div>
       </div>
     </div>
+    <div class="pin-modal" id="premiumModal" aria-hidden="true">
+      <div class="pin-modal-card" role="dialog" aria-modal="true" aria-labelledby="premiumModalTitle">
+        <h2 id="premiumModalTitle">Kavala Premium</h2>
+        <p>See the Instagram and Snapchat usernames of people responding to your pins.</p>
+        <div class="premium-price">$3.99 <span>/ month</span></div>
+        <div class="pin-modal-actions">
+          <button class="btn ghost" id="closePremiumBtn" type="button">Not now</button>
+          <button class="btn primary" id="startPremiumBtn" type="button">Continue to checkout</button>
+        </div>
+        <p class="auth-note" style="margin-top:12px;">You can manage or cancel your subscription from your account.</p>
+      </div>
+    </div>
     <div class="toast" id="toast"></div>
   </div>
 
@@ -286,6 +310,7 @@
     const authScreen = document.getElementById('authScreen');
     const googleBtn = document.getElementById('googleBtn');
     const logoutBtn = document.getElementById('logoutBtn');
+    const premiumBtn = document.getElementById('premiumBtn');
     const userMeta = document.getElementById('userMeta');
     const pinCard = document.getElementById('pinCard');
     const toast = document.getElementById('toast');
@@ -297,6 +322,9 @@
     const pinTextInput = document.getElementById('pinTextInput');
     const cancelPinBtn = document.getElementById('cancelPinBtn');
     const dropPinBtn = document.getElementById('dropPinBtn');
+    const premiumModal = document.getElementById('premiumModal');
+    const closePremiumBtn = document.getElementById('closePremiumBtn');
+    const startPremiumBtn = document.getElementById('startPremiumBtn');
     let pendingPinLocation = null;
 
     function showToast(message) {
@@ -380,6 +408,8 @@
       googleBtn.classList.toggle('hidden', loggedIn);
       setupBox.classList.toggle('hidden', !(loggedIn && !currentProfile?.username));
       logoutBtn.classList.toggle('hidden', !loggedIn);
+      premiumBtn.classList.toggle('hidden', !loggedIn);
+      premiumBtn.textContent = currentProfile?.is_premium ? 'Manage Premium' : 'Go Premium · $3.99/mo';
       userMeta.classList.toggle('hidden', !loggedIn);
       recenterBtn.classList.toggle('hidden', !loggedIn);
 
@@ -400,16 +430,34 @@
 
     async function fetchProfile() {
       if (!currentUser) return null;
-      const { data, error } = await supabaseClient
-        .from('profiles')
-        .select('*')
-        .eq('id', currentUser.id)
-        .maybeSingle();
-      if (error) {
-        showToast(error.message);
+
+      const [{ data: profile, error: profileError }, { data: socials, error: socialsError }] = await Promise.all([
+        supabaseClient
+          .from('profiles')
+          .select('*')
+          .eq('id', currentUser.id)
+          .maybeSingle(),
+        supabaseClient
+          .from('profile_socials')
+          .select('instagram_username,snapchat_username')
+          .eq('user_id', currentUser.id)
+          .maybeSingle()
+      ]);
+
+      if (profileError) {
+        showToast(profileError.message);
         return null;
       }
-      return data;
+      if (socialsError) {
+        showToast(socialsError.message);
+        return null;
+      }
+
+      return {
+        ...(profile || {}),
+        instagram_username: socials?.instagram_username || null,
+        snapchat_username: socials?.snapchat_username || null
+      };
     }
 
     async function saveUsername() {
@@ -432,6 +480,77 @@
       showToast('Username saved.');
     }
 
+    function openPremiumModal() {
+      if (!currentUser) return;
+      if (currentProfile?.is_premium) {
+        openCustomerPortal();
+        return;
+      }
+      premiumModal.classList.add('open');
+      premiumModal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closePremiumModal() {
+      premiumModal.classList.remove('open');
+      premiumModal.setAttribute('aria-hidden', 'true');
+    }
+
+    async function getAccessToken() {
+      const { data } = await supabaseClient.auth.getSession();
+      return data.session?.access_token || null;
+    }
+
+    async function startPremiumCheckout() {
+      const token = await getAccessToken();
+      if (!token) {
+        showToast('Please sign in first.');
+        return;
+      }
+      startPremiumBtn.disabled = true;
+      const response = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      const body = await response.json().catch(() => ({}));
+      startPremiumBtn.disabled = false;
+      if (!response.ok || !body.url) {
+        showToast(body.error || 'Could not start checkout.');
+        return;
+      }
+      window.location.href = body.url;
+    }
+
+    async function openCustomerPortal() {
+      const token = await getAccessToken();
+      if (!token) return;
+      const response = await fetch('/api/create-portal-session', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok || !body.url) {
+        showToast(body.error || 'Could not open subscription management.');
+        return;
+      }
+      window.location.href = body.url;
+    }
+
+    async function refreshProfileAfterCheckout() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('premium') === 'success') {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        currentProfile = await fetchProfile();
+        renderAuthState();
+        showToast('Payment received. Premium will activate shortly.');
+      } else if (params.get('premium') === 'cancelled') {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        showToast('Checkout cancelled.');
+      }
+    }
+
     async function saveSocial(platform) {
       if (!currentUser) return;
 
@@ -447,9 +566,11 @@
       }
 
       const { error } = await supabaseClient
-        .from('profiles')
-        .update({ [platform + '_username']: username || null })
-        .eq('id', currentUser.id);
+        .from('profile_socials')
+        .upsert({
+          user_id: currentUser.id,
+          [platform + '_username']: username || null
+        }, { onConflict: 'user_id' });
 
       if (error) {
         showToast(error.message);
@@ -668,6 +789,10 @@
 
     googleBtn.addEventListener('click', signInWithGoogle);
     logoutBtn.addEventListener('click', signOut);
+    premiumBtn.addEventListener('click', openPremiumModal);
+    closePremiumBtn.addEventListener('click', closePremiumModal);
+    startPremiumBtn.addEventListener('click', startPremiumCheckout);
+    premiumModal.addEventListener('click', (e) => { if (e.target === premiumModal) closePremiumModal(); });
     saveUsernameBtn.addEventListener('click', saveUsername);
     cancelPinBtn.addEventListener('click', closePinModal);
     dropPinBtn.addEventListener('click', submitPin);
@@ -702,6 +827,7 @@
     initMap();
     locateUser();
     bootstrapAuth();
+    refreshProfileAfterCheckout();
     setInterval(() => loadPins(), 15000);
   </script>
 </body>
