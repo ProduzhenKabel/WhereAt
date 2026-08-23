@@ -26,7 +26,7 @@
       --shadow: 0 18px 40px rgba(0,0,0,0.28);
       --radius: 18px;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { height: 100%; margin: 0; }
     body {
       font-family: Inter, system-ui, sans-serif;
@@ -34,122 +34,135 @@
       color: var(--text);
       overflow: hidden;
     }
-    button, input { font: inherit; }
+    button, input, textarea { font: inherit; font-size: 16px; }
     .app { height: 100dvh; position: relative; }
     #map { position: absolute; inset: 0; z-index: 1; }
     .overlay-top {
       position: absolute; top: 0; left: 0; right: 0; z-index: 500;
-      padding: max(12px, env(safe-area-inset-top)) 12px 0;
+      padding: max(10px, env(safe-area-inset-top)) 10px 0;
       pointer-events: none;
     }
     .topbar {
       pointer-events: auto;
-      display: flex; gap: 10px; align-items: center; justify-content: space-between;
+      display: flex; gap: 8px; align-items: center; justify-content: space-between;
       background: rgba(12,17,23,0.82); backdrop-filter: blur(14px);
-      border: 1px solid var(--border); border-radius: 20px; padding: 10px 12px;
+      border: 1px solid var(--border); border-radius: 18px; padding: 8px 10px;
       box-shadow: var(--shadow);
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
     .logo {
-      width: 38px; height: 38px; border-radius: 14px;
+      flex: 0 0 auto;
+      width: 34px; height: 34px; border-radius: 12px;
       display: grid; place-items: center;
       background: linear-gradient(135deg, var(--primary), #7ac7ff);
       color: white; font-weight: 800;
     }
-    .brand-text strong, .user-meta strong { display: block; font-size: 14px; }
-    .brand-text span, .user-meta span { color: var(--muted); font-size: 12px; }
-    .user-meta { min-width: 170px; }
+    .brand-text { min-width: 0; }
+    .brand-text strong, .user-meta strong { display: block; font-size: 13px; }
+    .brand-text span, .user-meta span { color: var(--muted); font-size: 11px; }
+    .brand-text span {
+      display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 46vw;
+    }
+    .user-meta { min-width: 0; max-width: 46vw; }
+    .user-meta strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-meta > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
     .social-settings { display: grid; gap: 5px; margin-top: 5px; }
-    .social-row { display: flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 11px; color: var(--muted); }
-    .social-row .social-value { color: var(--text); overflow: hidden; text-overflow: ellipsis; max-width: 105px; }
-    .social-set { border: 0; background: none; color: #9cc3ff; cursor: pointer; padding: 0; font: inherit; font-weight: 700; }
-    .premium-badge { color: #ffd66b; font-size: 10px; font-weight: 800; margin-left: 4px; }
+    .social-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 10px; color: var(--muted); }
+    .social-row .social-value { color: var(--text); overflow: hidden; text-overflow: ellipsis; max-width: 80px; }
+    .social-set { border: 0; background: none; color: #9cc3ff; cursor: pointer; padding: 4px 0; font: inherit; font-size: 10px; font-weight: 700; }
+    .premium-badge { color: #ffd66b; font-size: 9px; font-weight: 800; margin-left: 4px; }
     .response-socials { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
     .social-chip { padding: 5px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); font-size: 11px; }
-    .premium-price { font-size: 30px; font-weight: 800; margin: 8px 0 16px; }
-    .premium-price span { font-size: 13px; font-weight: 500; color: var(--muted); }
-    .actions { display: flex; align-items: center; gap: 8px; }
+    .actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
     .btn {
-      border: none; border-radius: 14px; padding: 12px 14px; min-height: 44px;
+      border: none; border-radius: 14px; padding: 10px 12px; min-height: 40px;
       background: var(--surface-3); color: var(--text); cursor: pointer;
+      font-size: 13px; white-space: nowrap;
     }
     .btn.primary { background: var(--primary); color: white; font-weight: 700; }
     .btn.ghost { background: rgba(255,255,255,0.05); }
     .btn.danger { background: rgba(255,107,107,0.14); color: #ffd2d2; }
     .fab {
       position: absolute; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 520;
-      width: 56px; height: 56px; border-radius: 50%; border: none;
-      background: var(--primary); color: white; font-size: 28px; box-shadow: var(--shadow);
+      width: 52px; height: 52px; border-radius: 50%; border: none;
+      background: var(--primary); color: white; font-size: 26px; box-shadow: var(--shadow);
       display: none;
     }
     .sheet, .auth-screen, .toast {
-      position: absolute; left: 12px; right: 12px; z-index: 550;
+      position: absolute; left: 10px; right: 10px; z-index: 550;
     }
     .sheet {
-      bottom: calc(12px + env(safe-area-inset-bottom));
-      background: rgba(17,24,39,0.96); border: 1px solid var(--border); border-radius: 22px;
-      padding: 16px; box-shadow: var(--shadow); backdrop-filter: blur(18px);
-      max-height: 48dvh; overflow: auto; display: none;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      background: rgba(17,24,39,0.96); border: 1px solid var(--border); border-radius: 20px;
+      padding: 14px; box-shadow: var(--shadow); backdrop-filter: blur(18px);
+      max-height: 45dvh; overflow: auto; display: none;
     }
     .sheet.open { display: block; }
     .auth-screen {
-      inset: 0; margin: auto; max-width: 480px; height: fit-content;
-      background: rgba(12,17,23,0.92); border: 1px solid var(--border); border-radius: 28px;
-      padding: 22px; box-shadow: var(--shadow); backdrop-filter: blur(16px);
+      top: max(10px, env(safe-area-inset-top));
+      bottom: max(10px, env(safe-area-inset-bottom));
+      margin: auto 0; max-width: 480px; width: calc(100% - 20px);
+      height: fit-content; max-height: calc(100dvh - 20px);
+      background: rgba(12,17,23,0.92); border: 1px solid var(--border); border-radius: 24px;
+      padding: 18px; box-shadow: var(--shadow); backdrop-filter: blur(16px);
+      overflow-y: auto;
+      display: flex; flex-direction: column; justify-content: center;
     }
-    .auth-screen h1 { margin: 0 0 8px; font-size: 30px; }
-    .auth-screen p { margin: 0 0 18px; color: var(--muted); line-height: 1.5; }
-    .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 14px; }
-    .auth-note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+    .auth-screen h1 { margin: 0 0 8px; font-size: clamp(22px, 6vw, 30px); line-height: 1.15; }
+    .auth-screen p { margin: 0 0 16px; color: var(--muted); line-height: 1.5; font-size: 14px; }
+    .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px; }
+    .auth-note { font-size: 11px; color: var(--muted); margin-top: 12px; line-height: 1.4; }
     .google-btn {
-      width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px;
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
       background: white; color: #111827; font-weight: 700;
     }
     .field { display: grid; gap: 8px; margin-top: 12px; }
     .field label { font-size: 13px; color: var(--muted); }
     .field input {
-      width: 100%; min-height: 48px; border-radius: 14px; border: 1px solid var(--border);
+      width: 100%; min-height: 46px; border-radius: 14px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text); padding: 0 14px;
     }
     .muted-link {
       margin-top: 12px; background: none; border: none; color: #9cc3ff; padding: 0; cursor: pointer;
     }
-    .sheet h2 { margin: 0 0 6px; font-size: 18px; }
-    .meta { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    .sheet h2 { margin: 0 0 6px; font-size: 17px; }
+    .meta { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
     .response-row, .pin-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 0; border-top: 1px solid var(--border);
     }
     .response-row:first-child, .pin-row:first-child { border-top: 0; }
-    .chip-row { display: flex; gap: 8px; margin: 12px 0 14px; flex-wrap: wrap; }
+    .chip-row { display: flex; gap: 8px; margin: 10px 0 12px; flex-wrap: wrap; }
     .chip {
-      padding: 9px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      padding: 8px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
       background: var(--surface-2); border: 1px solid var(--border);
     }
     .chip.going { color: #96ffd0; background: rgba(31,199,122,0.12); }
     .chip.not-going { color: #ffc1c1; background: rgba(255,107,107,0.12); }
-    .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .toast {
-      bottom: calc(170px + env(safe-area-inset-bottom)); background: rgba(17,24,39,0.96);
+      bottom: calc(150px + env(safe-area-inset-bottom)); background: rgba(17,24,39,0.96);
       border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px;
-      box-shadow: var(--shadow); display: none;
+      box-shadow: var(--shadow); display: none; font-size: 13px;
     }
     .toast.show { display: block; }
 
     .pin-modal {
       position: fixed; inset: 0; z-index: 1000; display: none; place-items: center;
-      padding: 20px; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px);
+      padding: 16px; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px);
     }
     .pin-modal.open { display: grid; }
     .pin-modal-card {
-      width: min(100%, 420px); background: rgba(17,24,39,0.98);
-      border: 1px solid var(--border); border-radius: 22px; padding: 18px;
+      width: min(100%, 420px); max-height: calc(100dvh - 32px); overflow-y: auto;
+      background: rgba(17,24,39,0.98);
+      border: 1px solid var(--border); border-radius: 20px; padding: 16px;
       box-shadow: var(--shadow);
     }
-    .pin-modal-card h2 { margin: 0 0 6px; font-size: 20px; }
-    .pin-modal-card p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .pin-modal-card h2 { margin: 0 0 6px; font-size: 19px; }
+    .pin-modal-card p { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
     .pin-modal-card textarea {
-      width: 100%; min-height: 110px; resize: vertical; border-radius: 14px;
+      width: 100%; min-height: 100px; resize: vertical; border-radius: 14px;
       border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
       padding: 12px 14px; outline: none;
     }
@@ -162,17 +175,39 @@
     .leaflet-popup-content-wrapper, .leaflet-popup-tip {
       background: #101723; color: var(--text);
     }
-    .popup-box { min-width: 180px; }
+    .leaflet-popup-content-wrapper { border-radius: 14px; }
+    .popup-box { min-width: 160px; max-width: min(70vw, 220px); }
     .popup-box strong { display: block; margin-bottom: 6px; }
     .popup-box small { color: var(--muted); display: block; margin-bottom: 8px; }
-    .popup-box .counts { display: flex; gap: 8px; font-size: 12px; margin-bottom: 10px; }
+    .popup-box .counts { display: flex; gap: 8px; font-size: 12px; margin-bottom: 10px; flex-wrap: wrap; }
     .popup-box .counts span { background: var(--surface-2); padding: 6px 8px; border-radius: 999px; }
     .popup-box .mini-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+
+    /* Small phones: tighten things further and drop the tagline so the topbar never crowds */
+    @media (max-width: 380px) {
+      .overlay-top { padding: max(8px, env(safe-area-inset-top)) 8px 0; }
+      .topbar { padding: 7px 8px; border-radius: 16px; }
+      .logo { width: 30px; height: 30px; border-radius: 10px; font-size: 14px; }
+      .brand-text span { display: none; }
+      .btn { padding: 9px 10px; min-height: 38px; font-size: 12px; }
+      .auth-screen { padding: 14px; border-radius: 20px; }
+      .auth-screen h1 { font-size: 22px; }
+    }
+
+    /* Short viewports (landscape phones / small screens with keyboard open) */
+    @media (max-height: 640px) {
+      .auth-screen h1 { font-size: 20px; margin-bottom: 4px; }
+      .auth-screen p { margin-bottom: 10px; }
+      .sheet { max-height: 60dvh; }
+    }
+
     @media (min-width: 860px) {
       .sheet { left: auto; width: 380px; top: 86px; right: 12px; bottom: 12px; max-height: none; }
       .toast { left: auto; width: 340px; right: 12px; bottom: 12px; }
-      .auth-screen { top: 50%; transform: translateY(-50%); }
+      .auth-screen { top: 50%; bottom: auto; transform: translateY(-50%); margin: 0 auto; }
+      .brand-text span { max-width: 220px; }
+      .user-meta { max-width: 220px; }
     }
   </style>
 </head>
@@ -185,13 +220,12 @@
         <div class="brand">
           <div class="logo">W</div>
           <div class="brand-text">
-            <strong>Kavala</strong>
+            <strong>WhereAt</strong>
             <span>Tap map to drop a 30-minute pin</span>
           </div>
         </div>
         <div class="actions">
           <div class="user-meta hidden" id="userMeta"></div>
-          <button class="btn primary hidden" id="premiumBtn">Go Premium · $3.99/mo</button>
           <button class="btn ghost hidden" id="logoutBtn">Log out</button>
         </div>
       </div>
@@ -231,18 +265,6 @@
         </div>
       </div>
     </div>
-    <div class="pin-modal" id="premiumModal" aria-hidden="true">
-      <div class="pin-modal-card" role="dialog" aria-modal="true" aria-labelledby="premiumModalTitle">
-        <h2 id="premiumModalTitle">Kavala Premium</h2>
-        <p>See the Instagram and Snapchat usernames of people responding to your pins.</p>
-        <div class="premium-price">$3.99 <span>/ month</span></div>
-        <div class="pin-modal-actions">
-          <button class="btn ghost" id="closePremiumBtn" type="button">Not now</button>
-          <button class="btn primary" id="startPremiumBtn" type="button">Continue to checkout</button>
-        </div>
-        <p class="auth-note" style="margin-top:12px;">You can manage or cancel your subscription from your account.</p>
-      </div>
-    </div>
     <div class="toast" id="toast"></div>
   </div>
 
@@ -264,7 +286,6 @@
     const authScreen = document.getElementById('authScreen');
     const googleBtn = document.getElementById('googleBtn');
     const logoutBtn = document.getElementById('logoutBtn');
-    const premiumBtn = document.getElementById('premiumBtn');
     const userMeta = document.getElementById('userMeta');
     const pinCard = document.getElementById('pinCard');
     const toast = document.getElementById('toast');
@@ -276,9 +297,6 @@
     const pinTextInput = document.getElementById('pinTextInput');
     const cancelPinBtn = document.getElementById('cancelPinBtn');
     const dropPinBtn = document.getElementById('dropPinBtn');
-    const premiumModal = document.getElementById('premiumModal');
-    const closePremiumBtn = document.getElementById('closePremiumBtn');
-    const startPremiumBtn = document.getElementById('startPremiumBtn');
     let pendingPinLocation = null;
 
     function showToast(message) {
@@ -362,8 +380,6 @@
       googleBtn.classList.toggle('hidden', loggedIn);
       setupBox.classList.toggle('hidden', !(loggedIn && !currentProfile?.username));
       logoutBtn.classList.toggle('hidden', !loggedIn);
-      premiumBtn.classList.toggle('hidden', !loggedIn);
-      premiumBtn.textContent = currentProfile?.is_premium ? 'Manage Premium' : 'Go Premium · $3.99/mo';
       userMeta.classList.toggle('hidden', !loggedIn);
       recenterBtn.classList.toggle('hidden', !loggedIn);
 
@@ -384,34 +400,16 @@
 
     async function fetchProfile() {
       if (!currentUser) return null;
-
-      const [{ data: profile, error: profileError }, { data: socials, error: socialsError }] = await Promise.all([
-        supabaseClient
-          .from('profiles')
-          .select('*')
-          .eq('id', currentUser.id)
-          .maybeSingle(),
-        supabaseClient
-          .from('profile_socials')
-          .select('instagram_username,snapchat_username')
-          .eq('user_id', currentUser.id)
-          .maybeSingle()
-      ]);
-
-      if (profileError) {
-        showToast(profileError.message);
+      const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('id', currentUser.id)
+        .maybeSingle();
+      if (error) {
+        showToast(error.message);
         return null;
       }
-      if (socialsError) {
-        showToast(socialsError.message);
-        return null;
-      }
-
-      return {
-        ...(profile || {}),
-        instagram_username: socials?.instagram_username || null,
-        snapchat_username: socials?.snapchat_username || null
-      };
+      return data;
     }
 
     async function saveUsername() {
@@ -434,77 +432,6 @@
       showToast('Username saved.');
     }
 
-    function openPremiumModal() {
-      if (!currentUser) return;
-      if (currentProfile?.is_premium) {
-        openCustomerPortal();
-        return;
-      }
-      premiumModal.classList.add('open');
-      premiumModal.setAttribute('aria-hidden', 'false');
-    }
-
-    function closePremiumModal() {
-      premiumModal.classList.remove('open');
-      premiumModal.setAttribute('aria-hidden', 'true');
-    }
-
-    async function getAccessToken() {
-      const { data } = await supabaseClient.auth.getSession();
-      return data.session?.access_token || null;
-    }
-
-    async function startPremiumCheckout() {
-      const token = await getAccessToken();
-      if (!token) {
-        showToast('Please sign in first.');
-        return;
-      }
-      startPremiumBtn.disabled = true;
-      const response = await fetch('/api/create-checkout-session', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      const body = await response.json().catch(() => ({}));
-      startPremiumBtn.disabled = false;
-      if (!response.ok || !body.url) {
-        showToast(body.error || 'Could not start checkout.');
-        return;
-      }
-      window.location.href = body.url;
-    }
-
-    async function openCustomerPortal() {
-      const token = await getAccessToken();
-      if (!token) return;
-      const response = await fetch('/api/create-portal-session', {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      const body = await response.json().catch(() => ({}));
-      if (!response.ok || !body.url) {
-        showToast(body.error || 'Could not open subscription management.');
-        return;
-      }
-      window.location.href = body.url;
-    }
-
-    async function refreshProfileAfterCheckout() {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('premium') === 'success') {
-        window.history.replaceState({}, document.title, window.location.pathname);
-        currentProfile = await fetchProfile();
-        renderAuthState();
-        showToast('Payment received. Premium will activate shortly.');
-      } else if (params.get('premium') === 'cancelled') {
-        window.history.replaceState({}, document.title, window.location.pathname);
-        showToast('Checkout cancelled.');
-      }
-    }
-
     async function saveSocial(platform) {
       if (!currentUser) return;
 
@@ -520,11 +447,9 @@
       }
 
       const { error } = await supabaseClient
-        .from('profile_socials')
-        .upsert({
-          user_id: currentUser.id,
-          [platform + '_username']: username || null
-        }, { onConflict: 'user_id' });
+        .from('profiles')
+        .update({ [platform + '_username']: username || null })
+        .eq('id', currentUser.id);
 
       if (error) {
         showToast(error.message);
@@ -743,10 +668,6 @@
 
     googleBtn.addEventListener('click', signInWithGoogle);
     logoutBtn.addEventListener('click', signOut);
-    premiumBtn.addEventListener('click', openPremiumModal);
-    closePremiumBtn.addEventListener('click', closePremiumModal);
-    startPremiumBtn.addEventListener('click', startPremiumCheckout);
-    premiumModal.addEventListener('click', (e) => { if (e.target === premiumModal) closePremiumModal(); });
     saveUsernameBtn.addEventListener('click', saveUsername);
     cancelPinBtn.addEventListener('click', closePinModal);
     dropPinBtn.addEventListener('click', submitPin);
@@ -781,7 +702,6 @@
     initMap();
     locateUser();
     bootstrapAuth();
-    refreshProfileAfterCheckout();
     setInterval(() => loadPins(), 15000);
   </script>
 </body>
