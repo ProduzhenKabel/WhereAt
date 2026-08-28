@@ -374,7 +374,8 @@
     }
 
     async function signInWithGoogle() {
-  const redirectTo = window.location.origin + window.location.pathname;
+  //const redirectTo = window.location.origin + window.location.pathname;
+  const redirectTo = 'https://whereat-phl2.onrender.com/';
 
   const { error } = await supabaseClient.auth.signInWithOAuth({
     provider: 'google',
