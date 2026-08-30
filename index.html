@@ -1004,6 +1004,37 @@
         L.layerGroup().addTo(map);
 
 
+      /* ============================================================
+         FIX: Leaflet can compute its container size before the
+         page's real layout has settled (fonts loading, overlay
+         elements resizing, flex/grid not finished, etc). When that
+         happens tiles render blank, split, or at the wrong zoom.
+         Forcing a few invalidateSize() calls after init fixes it.
+         ============================================================ */
+
+      requestAnimationFrame(() => {
+        map.invalidateSize();
+      });
+
+      setTimeout(() => {
+        map.invalidateSize();
+      }, 250);
+
+      setTimeout(() => {
+        map.invalidateSize();
+      }, 1000);
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          map.invalidateSize();
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        map.invalidateSize();
+      });
+
+
       map.on('click', (e) => {
 
         if (
