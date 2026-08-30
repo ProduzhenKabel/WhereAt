@@ -66,10 +66,9 @@ def get_user_from_request():
 
     try:
 
-        result =
-            supabase_admin.auth.get_user(
-                token
-            )
+        result = supabase_admin.auth.get_user(
+            token
+        )
 
         return result.user
 
@@ -155,8 +154,7 @@ def create_checkout_session():
     )
 
 
-    profile =
-        profile_result.data or {}
+    profile = profile_result.data or {}
 
 
     if profile.get('is_premium'):
@@ -166,29 +164,26 @@ def create_checkout_session():
         ), 400
 
 
-    customer_id =
-        profile.get(
-            'stripe_customer_id'
-        )
+    customer_id = profile.get(
+        'stripe_customer_id'
+    )
 
 
     if not customer_id:
 
-        customer =
-            stripe.Customer.create(
+        customer = stripe.Customer.create(
 
-                email=user.email,
+            email=user.email,
 
-                metadata={
-                    'supabase_user_id':
-                        user.id
-                }
+            metadata={
+                'supabase_user_id':
+                    user.id
+            }
 
-            )
+        )
 
 
-        customer_id =
-            customer.id
+        customer_id = customer.id
 
 
         (
@@ -206,44 +201,43 @@ def create_checkout_session():
         )
 
 
-    session =
-        stripe.checkout.Session.create(
+    session = stripe.checkout.Session.create(
 
-            mode='subscription',
+        mode='subscription',
 
-            customer=customer_id,
+        customer=customer_id,
 
-            line_items=[
-                {
-                    'price':
-                        STRIPE_PRICE_ID,
+        line_items=[
+            {
+                'price':
+                    STRIPE_PRICE_ID,
 
-                    'quantity':
-                        1
-                }
-            ],
+                'quantity':
+                    1
+            }
+        ],
 
-            success_url=
-                f'{PUBLIC_BASE_URL}/?premium=success',
+        success_url=
+            f'{PUBLIC_BASE_URL}/?premium=success',
 
-            cancel_url=
-                f'{PUBLIC_BASE_URL}/?premium=cancelled',
+        cancel_url=
+            f'{PUBLIC_BASE_URL}/?premium=cancelled',
 
-            allow_promotion_codes=True,
+        allow_promotion_codes=True,
 
-            metadata={
+        metadata={
+            'supabase_user_id':
+                user.id
+        },
+
+        subscription_data={
+            'metadata': {
                 'supabase_user_id':
                     user.id
-            },
+            }
+        },
 
-            subscription_data={
-                'metadata': {
-                    'supabase_user_id':
-                        user.id
-                }
-            },
-
-        )
+    )
 
 
     return jsonify(
@@ -281,12 +275,11 @@ def create_portal_session():
     )
 
 
-    customer_id =
-        (
-            result.data or {}
-        ).get(
-            'stripe_customer_id'
-        )
+    customer_id = (
+        result.data or {}
+    ).get(
+        'stripe_customer_id'
+    )
 
 
     if not customer_id:
@@ -296,15 +289,14 @@ def create_portal_session():
         ), 400
 
 
-    session =
-        stripe.billing_portal.Session.create(
+    session = stripe.billing_portal.Session.create(
 
-            customer=customer_id,
+        customer=customer_id,
 
-            return_url=
-                f'{PUBLIC_BASE_URL}/'
+        return_url=
+            f'{PUBLIC_BASE_URL}/'
 
-        )
+    )
 
 
     return jsonify(
@@ -317,29 +309,26 @@ def create_portal_session():
 )
 def stripe_webhook():
 
-    payload =
-        request.get_data()
+    payload = request.get_data()
 
 
-    signature =
-        request.headers.get(
-            'Stripe-Signature',
-            ''
-        )
+    signature = request.headers.get(
+        'Stripe-Signature',
+        ''
+    )
 
 
     try:
 
-        event =
-            stripe.Webhook.construct_event(
+        event = stripe.Webhook.construct_event(
 
-                payload,
+            payload,
 
-                signature,
+            signature,
 
-                STRIPE_WEBHOOK_SECRET
+            STRIPE_WEBHOOK_SECRET
 
-            )
+        )
 
     except ValueError:
 
@@ -356,12 +345,10 @@ def stripe_webhook():
         )
 
 
-    event_type =
-        event['type']
+    event_type = event['type']
 
 
-    obj =
-        event['data']['object']
+    obj = event['data']['object']
 
 
     if (
@@ -369,21 +356,18 @@ def stripe_webhook():
         'checkout.session.completed'
     ):
 
-        user_id =
-            obj.get(
-                'metadata',
-                {}
-            ).get(
-                'supabase_user_id'
-            )
+        user_id = obj.get(
+            'metadata',
+            {}
+        ).get(
+            'supabase_user_id'
+        )
 
 
-        customer_id =
-            obj.get('customer')
+        customer_id = obj.get('customer')
 
 
-        subscription_id =
-            obj.get('subscription')
+        subscription_id = obj.get('subscription')
 
 
         if user_id:
@@ -409,23 +393,20 @@ def stripe_webhook():
         'customer.subscription.deleted'
     ):
 
-        metadata =
-            obj.get(
-                'metadata',
-                {}
-            )
+        metadata = obj.get(
+            'metadata',
+            {}
+        )
 
 
-        user_id =
-            metadata.get(
-                'supabase_user_id'
-            )
+        user_id = metadata.get(
+            'supabase_user_id'
+        )
 
 
         if not user_id:
 
-            customer_id =
-                obj.get('customer')
+            customer_id = obj.get('customer')
 
 
             result = (
@@ -441,29 +422,25 @@ def stripe_webhook():
             )
 
 
-            user_id =
-                (
-                    result.data or {}
-                ).get('id')
+            user_id = (
+                result.data or {}
+            ).get('id')
 
 
         if user_id:
 
-            status =
-                obj.get('status')
+            status = obj.get('status')
 
 
-            active =
-                status in (
-                    'active',
-                    'trialing'
-                )
+            active = status in (
+                'active',
+                'trialing'
+            )
 
 
-            period_end =
-                obj.get(
-                    'current_period_end'
-                )
+            period_end = obj.get(
+                'current_period_end'
+            )
 
 
             premium_until = (
