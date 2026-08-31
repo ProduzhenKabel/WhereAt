@@ -808,6 +808,86 @@
         padding: 12px 14px;
       }
     }
+
+    /* ============================================================
+       DISCOVERY / RETENTION UI
+       ============================================================ */
+    .discovery-panel {
+      position: absolute;
+      top: 86px;
+      left: 12px;
+      width: min(430px, calc(100vw - 24px));
+      max-height: calc(100dvh - 110px);
+      overflow-y: auto;
+      z-index: 530;
+      background: rgba(12,17,23,0.94);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      display: none;
+    }
+    .discovery-panel.open { display: block; }
+    .discovery-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .discovery-head h2 { margin:2px 0 3px; font-size:21px; }
+    .eyebrow { font-size:10px; letter-spacing:.11em; color:#8fa5c1; font-weight:800; }
+    .discovery-sub { color:var(--muted); font-size:12px; line-height:1.4; }
+    .panel-close { border:0; background:var(--surface-3); color:var(--text); width:32px; height:32px; border-radius:10px; cursor:pointer; flex-shrink:0; }
+    .discovery-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin:13px 0 11px; }
+    .stat-box { background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:9px; min-width:0; }
+    .stat-box strong { display:block; font-size:17px; }
+    .stat-box span { display:block; color:var(--muted); font-size:10px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .feed-tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:3px; margin-bottom:8px; scrollbar-width:none; }
+    .feed-tabs::-webkit-scrollbar { display:none; }
+    .feed-tab { border:1px solid var(--border); background:var(--surface); color:var(--muted); border-radius:999px; padding:8px 11px; font-size:11px; font-weight:700; white-space:nowrap; cursor:pointer; }
+    .feed-tab.active { background:rgba(79,156,255,.16); color:#cfe3ff; border-color:rgba(79,156,255,.35); }
+    .gathering-feed { display:grid; gap:8px; }
+    .gathering-card { border:1px solid var(--border); background:linear-gradient(180deg,rgba(26,35,50,.96),rgba(17,24,39,.96)); border-radius:16px; padding:12px; cursor:pointer; transition:transform .15s ease,border-color .15s ease; }
+    .gathering-card:hover { transform:translateY(-1px); border-color:rgba(79,156,255,.35); }
+    .gathering-top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+    .gathering-creator { color:var(--muted); font-size:11px; }
+    .gathering-text { margin-top:5px; font-weight:700; font-size:14px; line-height:1.35; }
+    .gathering-meta { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+    .micro-chip { background:rgba(255,255,255,.055); border:1px solid var(--border); color:var(--muted); border-radius:999px; padding:5px 7px; font-size:10px; }
+    .micro-chip.hot { color:#ffd98a; background:rgba(255,190,70,.10); }
+    .micro-chip.going { color:#9fffd1; background:rgba(31,199,122,.10); }
+    .micro-chip.live { color:#ffb3b3; background:rgba(255,107,107,.10); }
+    .attendance-row { display:flex; align-items:center; gap:8px; margin-top:9px; }
+    .attendance-bar { height:6px; flex:1; background:rgba(255,255,255,.07); border-radius:999px; overflow:hidden; }
+    .attendance-fill { height:100%; background:var(--success); border-radius:999px; }
+    .attendance-label { font-size:10px; color:var(--muted); white-space:nowrap; }
+    .progress-card,.missions-card { margin-top:10px; padding:12px; border:1px solid var(--border); background:var(--surface); border-radius:16px; }
+    .progress-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .progress-top strong { display:block; margin-top:2px; font-size:14px; }
+    .level-pill { border-radius:999px; background:rgba(79,156,255,.14); border:1px solid rgba(79,156,255,.25); color:#cfe3ff; padding:6px 9px; font-size:11px; font-weight:800; }
+    .progress-track { height:8px; border-radius:999px; background:rgba(255,255,255,.07); margin-top:10px; overflow:hidden; }
+    .progress-fill { width:0%; height:100%; border-radius:999px; background:var(--primary); transition:width .35s ease; }
+    .progress-meta { display:flex; justify-content:space-between; margin-top:5px; font-size:10px; color:var(--muted); }
+    .streak-row { margin-top:9px; font-size:11px; color:#ffd98a; }
+    .achievement-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:9px; }
+    .achievement { padding:5px 7px; border-radius:999px; font-size:9px; border:1px solid var(--border); background:var(--surface-2); color:var(--muted); }
+    .achievement.unlocked { color:#ffe19a; background:rgba(255,190,70,.10); border-color:rgba(255,190,70,.22); }
+    .missions-title { display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:800; margin-bottom:6px; }
+    .missions-title span { color:var(--muted); font-size:10px; font-weight:500; }
+    .mission { display:flex; align-items:center; gap:9px; padding:8px 0; border-top:1px solid var(--border); }
+    .mission:first-child { border-top:0; }
+    .mission-icon { width:25px; height:25px; border-radius:8px; display:grid; place-items:center; background:var(--surface-2); font-size:12px; flex-shrink:0; }
+    .mission-copy { min-width:0; flex:1; }
+    .mission-copy strong { display:block; font-size:11px; }
+    .mission-copy span { color:var(--muted); font-size:9px; }
+    .mission.done .mission-copy strong { text-decoration:line-through; opacity:.65; }
+    .mission-check { color:var(--success); font-size:13px; }
+    .open-discovery-btn { position:absolute; left:14px; top:86px; z-index:520; border:1px solid var(--border); background:rgba(12,17,23,.9); color:var(--text); border-radius:999px; padding:10px 13px; box-shadow:var(--shadow); backdrop-filter:blur(14px); font-weight:700; display:none; }
+    .open-discovery-btn.visible { display:block; }
+    .hot-marker { filter: drop-shadow(0 0 7px rgba(255,180,50,.7)); }
+    @media (min-width:860px) {
+      .discovery-panel { left:12px; top:86px; }
+    }
+    @media (max-width:700px) {
+      .discovery-panel { top:76px; left:8px; width:calc(100vw - 16px); max-height:calc(100dvh - 90px); }
+      .open-discovery-btn { left:8px; top:76px; }
+    }
   </style>
 </head>
 
@@ -854,6 +934,8 @@
 
       </div>
     </div>
+
+    <button class="open-discovery-btn" id="openDiscoveryBtn" type="button">🔥 What’s happening?</button>
 
     <button
       class="fab hidden"
@@ -952,6 +1034,49 @@
 
     </section>
 
+
+    <!-- ============================================================
+         LIVE DISCOVERY / RETENTION PANEL
+         ============================================================ -->
+    <section class="discovery-panel" id="discoveryPanel" aria-label="What's happening nearby">
+      <div class="discovery-head">
+        <div>
+          <div class="eyebrow">LIVE NEAR YOU</div>
+          <h2>What’s happening?</h2>
+          <div class="discovery-sub" id="discoverySub">Loading nearby gatherings…</div>
+        </div>
+        <button class="panel-close" id="closeDiscoveryBtn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="discovery-stats" id="discoveryStats"></div>
+
+      <div class="feed-tabs" id="feedTabs">
+        <button class="feed-tab active" data-feed="hot" type="button">🔥 Trending</button>
+        <button class="feed-tab" data-feed="tonight" type="button">🌙 Tonight</button>
+        <button class="feed-tab" data-feed="new" type="button">🆕 New</button>
+      </div>
+
+      <div class="gathering-feed" id="gatheringFeed"></div>
+
+      <div class="progress-card" id="progressCard">
+        <div class="progress-top">
+          <div>
+            <div class="eyebrow">YOUR WHEREAT PROGRESS</div>
+            <strong id="levelTitle">Newcomer</strong>
+          </div>
+          <div class="level-pill" id="levelPill">Lv. 1</div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-meta"><span id="xpText">0 XP</span><span id="nextLevelText">100 XP to next level</span></div>
+        <div class="streak-row" id="streakRow"></div>
+        <div class="achievement-row" id="achievementRow"></div>
+      </div>
+
+      <div class="missions-card" id="missionsCard">
+        <div class="missions-title">Today <span id="missionResetText"></span></div>
+        <div id="missionsList"></div>
+      </div>
+    </section>
 
     <!-- ============================================================
          PIN DETAILS SHEET
@@ -1140,6 +1265,11 @@
     let realtimeChannels = [];
     let toastTimer = null;
     let pendingPinLocation = null;
+    let activeFeed = 'hot';
+    let discoveryOpen = true;
+    let lastKnownPinIds = new Set();
+    let userLocation = null;
+    const WA_STORAGE_KEY = 'whereat_behavior_v1';
 
 
     /* ============================================================
@@ -1205,6 +1335,23 @@
 
     const startPremiumBtn =
       document.getElementById('startPremiumBtn');
+
+    const discoveryPanel = document.getElementById('discoveryPanel');
+    const discoveryFeed = document.getElementById('gatheringFeed');
+    const discoveryStats = document.getElementById('discoveryStats');
+    const discoverySub = document.getElementById('discoverySub');
+    const levelTitle = document.getElementById('levelTitle');
+    const levelPill = document.getElementById('levelPill');
+    const progressFill = document.getElementById('progressFill');
+    const xpText = document.getElementById('xpText');
+    const nextLevelText = document.getElementById('nextLevelText');
+    const streakRow = document.getElementById('streakRow');
+    const achievementRow = document.getElementById('achievementRow');
+    const missionsList = document.getElementById('missionsList');
+    const missionResetText = document.getElementById('missionResetText');
+    const openDiscoveryBtn = document.getElementById('openDiscoveryBtn');
+    const closeDiscoveryBtn = document.getElementById('closeDiscoveryBtn');
+    const feedTabs = document.getElementById('feedTabs');
 
 
     /* ============================================================
@@ -1387,6 +1534,11 @@
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
+
+          userLocation = {
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude
+          };
 
           map.setView(
             [
@@ -2147,11 +2299,8 @@
 
 
       closePinModal();
-
-      showToast(
-        'Pin dropped for 24 hours.'
-      );
-
+      recordBehavior('pin');
+      showToast('Pin dropped for 24 hours.');
       await loadPins();
 
     }
@@ -2200,9 +2349,10 @@
       }
 
 
+      recordBehavior('response');
       showToast(
         status === 'going'
-          ? 'Marked as going.'
+          ? 'You’re going. See who else is in.'
           : 'Marked as not going.'
       );
 
@@ -2319,8 +2469,15 @@
       }
 
 
-      pinsCache =
-        data || [];
+      const incomingPins = data || [];
+      if (lastKnownPinIds.size) {
+        const newPins = incomingPins.filter(p => !lastKnownPinIds.has(p.id));
+        if (newPins.length) {
+          showToast(newPins.length === 1 ? '🆕 New gathering just appeared.' : `🆕 ${newPins.length} new gatherings just appeared.`);
+        }
+      }
+      lastKnownPinIds = new Set(incomingPins.map(p => p.id));
+      pinsCache = incomingPins;
 
       renderPins();
 
@@ -2359,138 +2516,312 @@
        ============================================================ */
 
     function renderPins() {
-
       markersLayer.clearLayers();
 
-
       pinsCache.forEach((pin) => {
+        const hot = getHotScore(pin) >= 55;
+        const marker = L.marker([pin.latitude, pin.longitude], {
+          title: pin.pin_text || 'WhereAt gathering',
+          riseOnHover: true,
+          zIndexOffset: hot ? 1000 : 0
+        }).addTo(markersLayer);
 
-        const marker =
-          L.marker([
-            pin.latitude,
-            pin.longitude
-          ]).addTo(
-            markersLayer
-          );
+        if (hot) marker.getElement()?.classList.add('hot-marker');
 
-
-        marker.bindPopup(`
-
-          <div class="popup-box">
-
-            <strong>
-              @${escapeHtml(
-                pin.creator_username
-              )}
-            </strong>
-
-            ${
-              pin.pin_text
-                ? `
-                  <div class="pin-text">
-                    ${escapeHtml(
-                      pin.pin_text
-                    )}
-                  </div>
-                `
-                : ''
-            }
-
-            ${
-              pin.pin_time
-                ? `
-                  <small>
-                    🕐 ${escapeHtml(
-                      pin.pin_time
-                    )}
-                  </small>
-                `
-                : ''
-            }
-
-            ${
-              pin.address
-                ? `
-                  <small>
-                    📍 ${escapeHtml(
-                      pin.address
-                    )}
-                  </small>
-                `
-                : ''
-            }
-
-            <small>
-              ${escapeHtml(
-                formatRelativeExpiry(
-                  pin.expires_at
-                )
-              )}
-            </small>
-
-
-            <div class="counts">
-
-              <span>
-                Going ${pin.going_count}
-              </span>
-
-              <span>
-                No ${pin.not_going_count}
-              </span>
-
-            </div>
-
-
-            <div class="mini-actions">
-
-              <button
-                class="btn primary"
-                onclick="
-                  window.whereAtRespond(
-                    '${pin.id}',
-                    'going'
-                  )
-                "
-              >
-                Going
-              </button>
-
-              <button
-                class="btn ghost"
-                onclick="
-                  window.whereAtRespond(
-                    '${pin.id}',
-                    'not going'
-                  )
-                "
-              >
-                No
-              </button>
-
-            </div>
-
-          </div>
-
-        `);
-
-
-        marker.on(
-          'click',
-          () => {
-
-            selectedPinId =
-              pin.id;
-
-            renderPinCard(pin);
-
-          }
-        );
-
+        marker.bindPopup(renderPopupHtml(pin));
+        marker.on('click', () => {
+          selectedPinId = pin.id;
+          recordBehavior('view');
+          renderPinCard(pin);
+          renderDiscovery();
+        });
       });
 
+      renderDiscovery();
     }
 
+    function renderPopupHtml(pin) {
+      const hot = getHotScore(pin) >= 55;
+      const live = isHappeningNow(pin);
+      const timeLabel = getPinTimeLabel(pin);
+      return `
+        <div class="popup-box">
+          <strong>@${escapeHtml(pin.creator_username)}</strong>
+          ${pin.pin_text ? `<div class="pin-text">${escapeHtml(pin.pin_text)}</div>` : ''}
+          ${pin.pin_time ? `<small>🕐 ${escapeHtml(pin.pin_time)}</small>` : ''}
+          ${pin.address ? `<small>📍 ${escapeHtml(pin.address)}</small>` : ''}
+          ${live ? '<small style="color:#ff9f9f;font-weight:700;">🔴 Happening now</small>' : ''}
+          ${timeLabel ? `<small>${escapeHtml(timeLabel)}</small>` : ''}
+          <div class="counts"><span>Going ${pin.going_count}</span><span>No ${pin.not_going_count}</span></div>
+          ${hot ? '<small style="color:#ffd98a;font-weight:700;">🔥 Trending</small>' : ''}
+          <div class="mini-actions">
+            <button class="btn primary" onclick="window.whereAtRespond('${pin.id}','going')">Going</button>
+            <button class="btn ghost" onclick="window.whereAtRespond('${pin.id}','not going')">No</button>
+          </div>
+        </div>`;
+    }
+
+    function getHotScore(pin) {
+      const ageHours = Math.max(0.05, (Date.now() - new Date(pin.created_at).getTime()) / 3600000);
+      const going = Number(pin.going_count || 0);
+      const no = Number(pin.not_going_count || 0);
+      const total = going + no;
+      const recency = Math.max(0, 32 - ageHours * 3.5);
+      const attendance = Math.min(42, going * 3.5);
+      const momentum = Math.min(22, total * 1.5);
+      const timeBoost = isHappeningSoon(pin) ? 12 : 0;
+      return recency + attendance + momentum + timeBoost;
+    }
+
+    function isHappeningNow(pin) {
+      if (!pin.pin_time) return false;
+      const d = parsePinTime(pin.pin_time);
+      if (!d) return false;
+      const diff = Math.abs(d.getTime() - Date.now());
+      return diff <= 90 * 60000;
+    }
+
+    function isHappeningSoon(pin) {
+      if (!pin.pin_time) return false;
+      const d = parsePinTime(pin.pin_time);
+      if (!d) return false;
+      const diff = d.getTime() - Date.now();
+      return diff >= -30 * 60000 && diff <= 4 * 3600000;
+    }
+
+    function parsePinTime(value) {
+      if (!value) return null;
+      const raw = String(value).trim();
+      const now = new Date();
+      let m = raw.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
+      if (!m) {
+        const parsed = new Date(raw);
+        return Number.isNaN(parsed.getTime()) ? null : parsed;
+      }
+      let hour = Number(m[1]);
+      const minute = Number(m[2] || 0);
+      const meridiem = (m[3] || '').toLowerCase();
+      if (meridiem === 'pm' && hour < 12) hour += 12;
+      if (meridiem === 'am' && hour === 12) hour = 0;
+      if (hour > 23 || minute > 59) return null;
+      const d = new Date(now);
+      d.setHours(hour, minute, 0, 0);
+      if (d.getTime() < now.getTime() - 3 * 3600000) d.setDate(d.getDate() + 1);
+      return d;
+    }
+
+    function getPinTimeLabel(pin) {
+      if (!pin.pin_time) return '';
+      const d = parsePinTime(pin.pin_time);
+      if (!d) return '';
+      const diff = d.getTime() - Date.now();
+      if (diff > 0 && diff < 24 * 3600000) {
+        const mins = Math.max(1, Math.round(diff / 60000));
+        if (mins < 60) return `Starts in ${mins} min`;
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        return m ? `Starts in ${h}h ${m}m` : `Starts in ${h}h`;
+      }
+      if (isHappeningNow(pin)) return 'Happening now';
+      return '';
+    }
+
+    function distanceMiles(a, b) {
+      if (!a || !b) return Infinity;
+      const R = 3958.8;
+      const p1 = a.latitude * Math.PI / 180;
+      const p2 = b.latitude * Math.PI / 180;
+      const dp = (b.latitude - a.latitude) * Math.PI / 180;
+      const dl = (b.longitude - a.longitude) * Math.PI / 180;
+      const x = Math.sin(dp/2)**2 + Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+      return 2 * R * Math.asin(Math.sqrt(x));
+    }
+
+    function feedPins() {
+      const now = Date.now();
+      let list = [...pinsCache];
+      if (activeFeed === 'tonight') {
+        list = list.filter(p => {
+          if (!p.pin_time) return true;
+          const d = parsePinTime(p.pin_time);
+          if (!d) return true;
+          const diff = d.getTime() - now;
+          return diff > -3 * 3600000 && diff < 12 * 3600000;
+        });
+        list.sort((a,b) => {
+          const ad = parsePinTime(a.pin_time)?.getTime() ?? Infinity;
+          const bd = parsePinTime(b.pin_time)?.getTime() ?? Infinity;
+          return ad - bd;
+        });
+      } else if (activeFeed === 'new') {
+        list.sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+      } else {
+        list.sort((a,b) => getHotScore(b) - getHotScore(a));
+      }
+      return list.slice(0, 12);
+    }
+
+    function renderDiscovery() {
+      if (!currentUser || !currentProfile?.username) {
+        discoveryPanel.classList.remove('open');
+        openDiscoveryBtn.classList.remove('visible');
+        return;
+      }
+      if (discoveryOpen) {
+        discoveryPanel.classList.add('open');
+        openDiscoveryBtn.classList.remove('visible');
+      } else {
+        discoveryPanel.classList.remove('open');
+        openDiscoveryBtn.classList.add('visible');
+      }
+
+      const totalGoing = pinsCache.reduce((n,p) => n + Number(p.going_count || 0), 0);
+      const liveCount = pinsCache.filter(isHappeningNow).length;
+      const hotCount = pinsCache.filter(p => getHotScore(p) >= 55).length;
+      discoveryStats.innerHTML = `
+        <div class="stat-box"><strong>${pinsCache.length}</strong><span>active gatherings</span></div>
+        <div class="stat-box"><strong>${totalGoing}</strong><span>people going</span></div>
+        <div class="stat-box"><strong>${liveCount || hotCount}</strong><span>${liveCount ? 'happening now' : 'trending now'}</span></div>`;
+
+      const distText = userLocation ? ' around you' : '';
+      discoverySub.textContent = pinsCache.length ? `${pinsCache.length} active gathering${pinsCache.length === 1 ? '' : 's'}${distText}.` : 'No active gatherings yet. Be the first to start one.';
+
+      const list = feedPins();
+      if (!list.length) {
+        discoveryFeed.innerHTML = `<div class="empty">Nothing here right now. Try another feed or drop a pin.</div>`;
+      } else {
+        discoveryFeed.innerHTML = list.map(renderGatheringCard).join('');
+      }
+      renderLocalProgress();
+      renderMissions();
+    }
+
+    function renderGatheringCard(pin) {
+      const hot = getHotScore(pin) >= 55;
+      const live = isHappeningNow(pin);
+      const soon = isHappeningSoon(pin);
+      const going = Number(pin.going_count || 0);
+      const no = Number(pin.not_going_count || 0);
+      const total = going + no;
+      const ratio = total ? Math.round((going / total) * 100) : 0;
+      const distance = userLocation ? distanceMiles(userLocation, {latitude:Number(pin.latitude),longitude:Number(pin.longitude)}) : Infinity;
+      let distanceText = '';
+      if (Number.isFinite(distance)) distanceText = distance < 0.1 ? 'Nearby' : `${distance.toFixed(1)} mi away`;
+      const creator = escapeHtml(pin.creator_username || 'user');
+      return `
+        <div class="gathering-card" onclick="window.whereAtOpenPin('${pin.id}')">
+          <div class="gathering-top">
+            <div>
+              <div class="gathering-creator">@${creator}</div>
+              <div class="gathering-text">${escapeHtml(pin.pin_text || 'Something is happening here')}</div>
+            </div>
+            <div class="micro-chip ${hot ? 'hot' : live ? 'live' : ''}">${live ? '🔴 LIVE' : hot ? '🔥 HOT' : soon ? '⏳ SOON' : '📍 HERE'}</div>
+          </div>
+          <div class="gathering-meta">
+            <span class="micro-chip going">👥 ${going} Going</span>
+            <span class="micro-chip">${no} Not Going</span>
+            ${pin.pin_time ? `<span class="micro-chip">🕐 ${escapeHtml(pin.pin_time)}</span>` : ''}
+            ${distanceText ? `<span class="micro-chip">${distanceText}</span>` : ''}
+            ${getPinTimeLabel(pin) ? `<span class="micro-chip">${escapeHtml(getPinTimeLabel(pin))}</span>` : ''}
+          </div>
+          <div class="attendance-row">
+            <div class="attendance-bar"><div class="attendance-fill" style="width:${ratio}%;"></div></div>
+            <div class="attendance-label">${total ? ratio + '% going' : 'Be the first'}</div>
+          </div>
+        </div>`;
+    }
+
+    function openPinById(pinId) {
+      const pin = pinsCache.find(p => p.id === pinId);
+      if (!pin) return;
+      selectedPinId = pin.id;
+      map.setView([pin.latitude, pin.longitude], Math.max(map.getZoom(), 15));
+      renderPinCard(pin);
+      recordBehavior('view');
+    }
+
+    function behaviorStorageKey() {
+      return `${WA_STORAGE_KEY}_${currentUser?.id || 'guest'}`;
+    }
+
+    function getBehaviorState() {
+      const fallback = { xp:0, streak:0, lastDay:null, views:0, responses:0, pins:0, todayKey:null, todayViews:0, todayResponses:0, todayPins:0, todayBonusClaimed:false };
+      try { return {...fallback, ...(JSON.parse(localStorage.getItem(behaviorStorageKey()) || '{}'))}; } catch { return fallback; }
+    }
+
+    function saveBehavior(state) { localStorage.setItem(behaviorStorageKey(), JSON.stringify(state)); }
+
+    function dayKey() { { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; } }
+
+    function recordBehavior(type) {
+      if (!currentUser) return;
+      const state = getBehaviorState();
+      const today = dayKey();
+      if (state.todayKey !== today) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate()-1);
+        const yd = `${yesterday.getFullYear()}-${String(yesterday.getMonth()+1).padStart(2,'0')}-${String(yesterday.getDate()).padStart(2,'0')}`;
+        state.streak = state.lastDay === yd ? Number(state.streak || 0) + 1 : 1;
+        state.todayKey = today;
+        state.todayViews = 0;
+        state.todayResponses = 0;
+        state.todayPins = 0;
+        state.todayBonusClaimed = false;
+      }
+      if (type === 'view') { state.views++; state.todayViews++; state.xp += 1; }
+      if (type === 'response') { state.responses++; state.todayResponses++; state.xp += 8; }
+      if (type === 'pin') { state.pins++; state.todayPins++; state.xp += 20; }
+
+      let bonusAwarded = false;
+      if (!state.todayBonusClaimed && state.todayViews >= 5 && state.todayResponses >= 1 && state.todayPins >= 1) {
+        state.todayBonusClaimed = true;
+        state.xp += 50;
+        bonusAwarded = true;
+      }
+      state.lastDay = today;
+      saveBehavior(state);
+      renderLocalProgress();
+      renderMissions();
+      if (bonusAwarded) showToast('🎁 Daily mission bonus: +50 XP');
+    }
+
+    function getLevelInfo(xp) {
+      const levels = [
+        [0,'Newcomer'],[100,'Contributor'],[300,'Local Scout'],[700,'Social Insider'],[1500,'Trusted Local'],[3000,'Community Expert'],[6000,'WhereAt Legend']
+      ];
+      let level = 1, title = levels[0][1], currentFloor = 0, nextFloor = 100;
+      for (let i=0;i<levels.length;i++) { if (xp >= levels[i][0]) { level=i+1; title=levels[i][1]; currentFloor=levels[i][0]; nextFloor=levels[i+1]?.[0] ?? levels[i][0] + 3000; } }
+      return {level,title,currentFloor,nextFloor};
+    }
+
+    function renderLocalProgress() {
+      const state=getBehaviorState(); const info=getLevelInfo(Number(state.xp||0));
+      const span=Math.max(1, info.nextFloor-info.currentFloor); const pct=Math.min(100,Math.max(0,((state.xp-info.currentFloor)/span)*100));
+      levelTitle.textContent=info.title; levelPill.textContent=`Lv. ${info.level}`; progressFill.style.width=pct+'%';
+      xpText.textContent=`${Number(state.xp||0)} XP`;
+      nextLevelText.textContent=info.level >= 7 ? 'Max level' : `${Math.max(0,info.nextFloor-state.xp)} XP to next level`;
+      streakRow.textContent=`🔥 ${Number(state.streak||0)} day${Number(state.streak||0)===1?'':'s'} active`;
+      const achievements = [
+        ['📍 First Pin', state.pins >= 1],
+        ['🙋 First Response', state.responses >= 1],
+        ['👀 Explorer', state.views >= 25],
+        ['🔥 7-Day Streak', state.streak >= 7],
+        ['📡 10 Pins', state.pins >= 10],
+        ['⭐ 50 Responses', state.responses >= 50]
+      ];
+      achievementRow.innerHTML = achievements.map(([name,ok]) => `<span class="achievement ${ok?'unlocked':''}">${ok?'✓ ':'🔒 '}${name}</span>`).join('');
+    }
+
+    function renderMissions() {
+      const state=getBehaviorState();
+      const missions=[
+        {icon:'👀',title:'Explore 5 gatherings',desc:`${Math.min(5,state.todayViews||0)}/5 viewed`,done:(state.todayViews||0)>=5},
+        {icon:'🙋',title:'Choose a gathering',desc:`${Math.min(1,state.todayResponses||0)}/1 response`,done:(state.todayResponses||0)>=1},
+        {icon:'📍',title:'Start a gathering',desc:`${Math.min(1,state.todayPins||0)}/1 pin`,done:(state.todayPins||0)>=1}
+      ];
+      missionsList.innerHTML=missions.map(m=>`<div class="mission ${m.done?'done':''}"><div class="mission-icon">${m.icon}</div><div class="mission-copy"><strong>${m.title}</strong><span>${m.desc}${m.done?' · Complete':''}</span></div><div class="mission-check">${m.done?'✓':'+'}</div></div>`).join('');
+      missionResetText.textContent='Resets daily';
+    }
 
     /* ============================================================
        RENDER PIN CARD
@@ -2665,15 +2996,15 @@
 
 
         <div class="chip-row">
+          <div class="chip going">👥 Going ${pin.going_count}</div>
+          <div class="chip not-going">No ${pin.not_going_count}</div>
+          ${getHotScore(pin) >= 55 ? '<div class="chip" style="color:#ffd98a;background:rgba(255,190,70,.10);">🔥 Trending</div>' : ''}
+          ${isHappeningNow(pin) ? '<div class="chip" style="color:#ffb3b3;background:rgba(255,107,107,.10);">🔴 Happening now</div>' : ''}
+        </div>
 
-          <div class="chip going">
-            Going ${pin.going_count}
-          </div>
-
-          <div class="chip not-going">
-            No ${pin.not_going_count}
-          </div>
-
+        <div class="attendance-row" style="margin-top:0;">
+          <div class="attendance-bar"><div class="attendance-fill" style="width:${(Number(pin.going_count||0)+Number(pin.not_going_count||0)) ? Math.round(Number(pin.going_count||0)/(Number(pin.going_count||0)+Number(pin.not_going_count||0))*100) : 0}%;"></div></div>
+          <div class="attendance-label">${Number(pin.going_count||0)+Number(pin.not_going_count||0) ? Math.round(Number(pin.going_count||0)/(Number(pin.going_count||0)+Number(pin.not_going_count||0))*100)+'% going' : 'Be the first'}</div>
         </div>
 
 
@@ -2851,6 +3182,8 @@
         initRealtime();
 
         await loadPins();
+        recordBehavior('view');
+        renderDiscovery();
 
       }
 
@@ -2978,6 +3311,24 @@
     );
 
 
+    openDiscoveryBtn.addEventListener('click', () => {
+      discoveryOpen = true;
+      renderDiscovery();
+    });
+
+    closeDiscoveryBtn.addEventListener('click', () => {
+      discoveryOpen = false;
+      renderDiscovery();
+    });
+
+    feedTabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-feed]');
+      if (!btn) return;
+      activeFeed = btn.dataset.feed;
+      document.querySelectorAll('.feed-tab').forEach(b => b.classList.toggle('active', b === btn));
+      renderDiscovery();
+    });
+
     /* ============================================================
        GLOBAL FUNCTIONS
        ============================================================ */
@@ -3007,6 +3358,10 @@
     window.whereAtClosePinCard =
       () =>
         closePinCard();
+
+    window.whereAtOpenPin =
+      (pinId) =>
+        openPinById(pinId);
 
 
     /* ============================================================
@@ -3074,10 +3429,18 @@
 
 
     /* Refresh every 15 seconds */
-    setInterval(
-      () => loadPins(),
-      15000
-    );
+    setInterval(() => {
+      loadPins();
+      renderDiscovery();
+    }, 15000);
+
+    setInterval(() => renderDiscovery(), 30000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        loadPins();
+        renderDiscovery();
+      }
+    });
 
   </script>
 
