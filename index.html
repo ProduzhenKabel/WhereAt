@@ -135,10 +135,103 @@
       font-size: 12px;
     }
 
+    .user-meta {
+      min-width: 0;
+      max-width: 40vw;
+    }
+
+    .user-meta strong {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-meta > span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+
+    .premium-badge {
+      color: #ffd66b;
+      font-size: 10px;
+      font-weight: 800;
+      margin-left: 4px;
+    }
+
+    .social-settings {
+      display: grid;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .social-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .social-row .social-value {
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 90px;
+    }
+
+    .social-set {
+      border: 0;
+      background: none;
+      color: #9cc3ff;
+      cursor: pointer;
+      padding: 4px 0;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .response-socials {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .social-chip {
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .premium-price {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 8px 0 16px;
+    }
+
+    .premium-price span {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    #premiumBtn {
+      font-size: 12px;
+      padding: 10px 12px;
+    }
+
     .actions {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .btn {
@@ -603,6 +696,14 @@
           <div class="user-meta hidden" id="userMeta"></div>
 
           <button
+            class="btn primary hidden"
+            id="premiumBtn"
+            type="button"
+          >
+            Go Premium · $3.99/mo
+          </button>
+
+          <button
             class="btn ghost hidden"
             id="logoutBtn"
             type="button"
@@ -801,6 +902,64 @@
     </div>
 
 
+    <!-- ============================================================
+         PREMIUM MODAL
+         ============================================================ -->
+
+    <div
+      class="pin-modal"
+      id="premiumModal"
+      aria-hidden="true"
+    >
+
+      <div
+        class="pin-modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="premiumModalTitle"
+      >
+
+        <h2 id="premiumModalTitle">
+          WhereAt Premium
+        </h2>
+
+        <p>
+          See the Instagram and Snapchat usernames of people responding to your pins.
+        </p>
+
+        <div class="premium-price">
+          $3.99 <span>/ month</span>
+        </div>
+
+        <div class="pin-modal-actions">
+
+          <button
+            class="btn ghost"
+            id="closePremiumBtn"
+            type="button"
+          >
+            Not now
+          </button>
+
+          <button
+            class="btn primary"
+            id="startPremiumBtn"
+            type="button"
+          >
+            Continue to checkout
+          </button>
+
+        </div>
+
+        <p class="auth-note" style="margin-top:12px;">
+          You can manage or cancel your subscription from your account.
+        </p>
+
+      </div>
+
+    </div>
+
+
     <div
       class="toast"
       id="toast"
@@ -894,6 +1053,18 @@
 
     const dropPinBtn =
       document.getElementById('dropPinBtn');
+
+    const premiumBtn =
+      document.getElementById('premiumBtn');
+
+    const premiumModal =
+      document.getElementById('premiumModal');
+
+    const closePremiumBtn =
+      document.getElementById('closePremiumBtn');
+
+    const startPremiumBtn =
+      document.getElementById('startPremiumBtn');
 
 
     /* ============================================================
@@ -1187,6 +1358,16 @@
         !loggedIn
       );
 
+      premiumBtn.classList.toggle(
+        'hidden',
+        !loggedIn
+      );
+
+      premiumBtn.textContent =
+        currentProfile?.is_premium
+          ? 'Manage Premium'
+          : 'Go Premium · $3.99/mo';
+
       userMeta.classList.toggle(
         'hidden',
         !loggedIn
@@ -1200,13 +1381,23 @@
 
       if (loggedIn) {
 
+        const instagram =
+          currentProfile?.instagram_username;
+
+        const snapchat =
+          currentProfile?.snapchat_username;
+
         userMeta.innerHTML = `
           <strong>
             ${escapeHtml(
               currentProfile?.username ||
               currentUser.user_metadata?.full_name ||
               'Signed in'
-            )}
+            )}${
+              currentProfile?.is_premium
+                ? '<span class="premium-badge">PREMIUM</span>'
+                : ''
+            }
           </strong>
 
           <span>
@@ -1215,6 +1406,46 @@
               'Google account'
             )}
           </span>
+
+          <div class="social-settings">
+
+            <div class="social-row">
+              Instagram:
+              <span class="social-value">
+                ${
+                  instagram
+                    ? '@' + escapeHtml(instagram)
+                    : 'Not set'
+                }
+              </span>
+              <button
+                class="social-set"
+                type="button"
+                onclick="window.whereAtSetSocial('instagram')"
+              >
+                ${instagram ? 'Edit' : 'Set'}
+              </button>
+            </div>
+
+            <div class="social-row">
+              Snapchat:
+              <span class="social-value">
+                ${
+                  snapchat
+                    ? '@' + escapeHtml(snapchat)
+                    : 'Not set'
+                }
+              </span>
+              <button
+                class="social-set"
+                type="button"
+                onclick="window.whereAtSetSocial('snapchat')"
+              >
+                ${snapchat ? 'Edit' : 'Set'}
+              </button>
+            </div>
+
+          </div>
         `;
 
       } else {
@@ -1236,24 +1467,54 @@
         return null;
       }
 
-      const {
-        data,
-        error
-      } = await supabaseClient
-        .from('profiles')
-        .select('*')
-        .eq('id', currentUser.id)
-        .maybeSingle();
+      const [
+        {
+          data: profile,
+          error: profileError
+        },
+        {
+          data: socials,
+          error: socialsError
+        }
+      ] = await Promise.all([
 
-      if (error) {
+        supabaseClient
+          .from('profiles')
+          .select('*')
+          .eq('id', currentUser.id)
+          .maybeSingle(),
 
-        showToast(error.message);
+        supabaseClient
+          .from('profile_socials')
+          .select('instagram_username,snapchat_username')
+          .eq('user_id', currentUser.id)
+          .maybeSingle()
+
+      ]);
+
+      if (profileError) {
+
+        showToast(profileError.message);
 
         return null;
 
       }
 
-      return data;
+      if (socialsError) {
+
+        showToast(socialsError.message);
+
+        return null;
+
+      }
+
+      return {
+        ...(profile || {}),
+        instagram_username:
+          socials?.instagram_username || null,
+        snapchat_username:
+          socials?.snapchat_username || null
+      };
 
     }
 
@@ -1309,6 +1570,280 @@
       await loadPins();
 
       showToast('Username saved.');
+
+    }
+
+
+    /* ============================================================
+       PREMIUM MODAL
+       ============================================================ */
+
+    function openPremiumModal() {
+
+      if (!currentUser) {
+        return;
+      }
+
+      if (currentProfile?.is_premium) {
+
+        openCustomerPortal();
+
+        return;
+
+      }
+
+      premiumModal.classList.add('open');
+
+      premiumModal.setAttribute(
+        'aria-hidden',
+        'false'
+      );
+
+    }
+
+
+    function closePremiumModal() {
+
+      premiumModal.classList.remove('open');
+
+      premiumModal.setAttribute(
+        'aria-hidden',
+        'true'
+      );
+
+    }
+
+
+    /* ============================================================
+       ACCESS TOKEN
+       ============================================================ */
+
+    async function getAccessToken() {
+
+      const { data } =
+        await supabaseClient.auth.getSession();
+
+      return data.session?.access_token || null;
+
+    }
+
+
+    /* ============================================================
+       START PREMIUM CHECKOUT
+       ============================================================ */
+
+    async function startPremiumCheckout() {
+
+      const token =
+        await getAccessToken();
+
+      if (!token) {
+
+        showToast('Please sign in first.');
+
+        return;
+
+      }
+
+      startPremiumBtn.disabled = true;
+
+      const response =
+        await fetch(
+          '/api/create-checkout-session',
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            }
+          }
+        );
+
+      const body =
+        await response.json().catch(
+          () => ({})
+        );
+
+      startPremiumBtn.disabled = false;
+
+      if (!response.ok || !body.url) {
+
+        showToast(
+          body.error ||
+          'Could not start checkout.'
+        );
+
+        return;
+
+      }
+
+      window.location.href = body.url;
+
+    }
+
+
+    /* ============================================================
+       OPEN CUSTOMER PORTAL
+       ============================================================ */
+
+    async function openCustomerPortal() {
+
+      const token =
+        await getAccessToken();
+
+      if (!token) {
+        return;
+      }
+
+      const response =
+        await fetch(
+          '/api/create-portal-session',
+          {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`
+            }
+          }
+        );
+
+      const body =
+        await response.json().catch(
+          () => ({})
+        );
+
+      if (!response.ok || !body.url) {
+
+        showToast(
+          body.error ||
+          'Could not open subscription management.'
+        );
+
+        return;
+
+      }
+
+      window.location.href = body.url;
+
+    }
+
+
+    /* ============================================================
+       REFRESH PROFILE AFTER CHECKOUT REDIRECT
+       ============================================================ */
+
+    async function refreshProfileAfterCheckout() {
+
+      const params =
+        new URLSearchParams(
+          window.location.search
+        );
+
+      if (params.get('premium') === 'success') {
+
+        window.history.replaceState(
+          {},
+          document.title,
+          window.location.pathname
+        );
+
+        currentProfile =
+          await fetchProfile();
+
+        renderAuthState();
+
+        showToast(
+          'Payment received. Premium will activate shortly.'
+        );
+
+      } else if (
+        params.get('premium') === 'cancelled'
+      ) {
+
+        window.history.replaceState(
+          {},
+          document.title,
+          window.location.pathname
+        );
+
+        showToast('Checkout cancelled.');
+
+      }
+
+    }
+
+
+    /* ============================================================
+       SAVE SOCIAL USERNAME
+       ============================================================ */
+
+    async function saveSocial(platform) {
+
+      if (!currentUser) {
+        return;
+      }
+
+      const label =
+        platform === 'instagram'
+          ? 'Instagram'
+          : 'Snapchat';
+
+      const current =
+        currentProfile?.[platform + '_username'] || '';
+
+      const entered =
+        prompt(
+          `Enter your ${label} username (without @). Leave blank to remove it.`,
+          current
+        );
+
+      if (entered === null) {
+        return;
+      }
+
+      const username =
+        entered.trim().replace(/^@+/, '');
+
+      if (
+        username &&
+        !/^[A-Za-z0-9._-]{1,50}$/.test(username)
+      ) {
+
+        showToast(`Invalid ${label} username.`);
+
+        return;
+
+      }
+
+      const { error } =
+        await supabaseClient
+          .from('profile_socials')
+          .upsert(
+            {
+              user_id: currentUser.id,
+              [platform + '_username']:
+                username || null
+            },
+            { onConflict: 'user_id' }
+          );
+
+      if (error) {
+
+        showToast(error.message);
+
+        return;
+
+      }
+
+      currentProfile =
+        await fetchProfile();
+
+      renderAuthState();
+
+      showToast(
+        username
+          ? `${label} saved.`
+          : `${label} removed.`
+      );
 
     }
 
@@ -1819,7 +2354,27 @@
 
           ? responses
               .map(
-                (r) => `
+                (r) => {
+
+                  const socials =
+                    currentProfile?.is_premium
+                      ? `
+                        <div class="response-socials">
+                          ${
+                            r.instagram_username
+                              ? `<span class="social-chip">Instagram @${escapeHtml(r.instagram_username)}</span>`
+                              : ''
+                          }
+                          ${
+                            r.snapchat_username
+                              ? `<span class="social-chip">Snapchat @${escapeHtml(r.snapchat_username)}</span>`
+                              : ''
+                          }
+                        </div>
+                      `
+                      : '';
+
+                  return `
 
                   <div class="response-row">
 
@@ -1830,6 +2385,7 @@
                           'user'
                         )}
                       </strong>
+                      ${socials}
                     </div>
 
                     <div
@@ -1851,7 +2407,8 @@
 
                   </div>
 
-                `
+                `;
+                }
               )
               .join('')
 
@@ -2149,6 +2706,34 @@
       saveUsername
     );
 
+    premiumBtn.addEventListener(
+      'click',
+      openPremiumModal
+    );
+
+    closePremiumBtn.addEventListener(
+      'click',
+      closePremiumModal
+    );
+
+    startPremiumBtn.addEventListener(
+      'click',
+      startPremiumCheckout
+    );
+
+    premiumModal.addEventListener(
+      'click',
+      (e) => {
+
+        if (
+          e.target === premiumModal
+        ) {
+          closePremiumModal();
+        }
+
+      }
+    );
+
     cancelPinBtn.addEventListener(
       'click',
       closePinModal
@@ -2242,6 +2827,13 @@
         );
 
 
+    window.whereAtSetSocial =
+      (platform) =>
+        saveSocial(
+          platform
+        );
+
+
     /* ============================================================
        AUTH STATE CHANGES
        ============================================================ */
@@ -2302,6 +2894,8 @@
     locateUser();
 
     bootstrapAuth();
+
+    refreshProfileAfterCheckout();
 
 
     /* Refresh every 15 seconds */
