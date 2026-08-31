@@ -809,85 +809,359 @@
       }
     }
 
+
     /* ============================================================
-       DISCOVERY / RETENTION UI
+       WHEREAT SOCIAL + REWARDS UI
        ============================================================ */
-    .discovery-panel {
+
+    .pulse-panel,
+    .rewards-panel {
       position: absolute;
-      top: 86px;
+      z-index: 540;
       left: 12px;
-      width: min(430px, calc(100vw - 24px));
-      max-height: calc(100dvh - 110px);
-      overflow-y: auto;
-      z-index: 530;
-      background: rgba(12,17,23,0.94);
+      width: min(360px, calc(100vw - 24px));
+      background: rgba(17,24,39,0.94);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 15px;
+      border-radius: 20px;
       box-shadow: var(--shadow);
       backdrop-filter: blur(18px);
       display: none;
+      overflow: hidden;
     }
-    .discovery-panel.open { display: block; }
-    .discovery-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
-    .discovery-head h2 { margin:2px 0 3px; font-size:21px; }
-    .eyebrow { font-size:10px; letter-spacing:.11em; color:#8fa5c1; font-weight:800; }
-    .discovery-sub { color:var(--muted); font-size:12px; line-height:1.4; }
-    .panel-close { border:0; background:var(--surface-3); color:var(--text); width:32px; height:32px; border-radius:10px; cursor:pointer; flex-shrink:0; }
-    .discovery-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin:13px 0 11px; }
-    .stat-box { background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:9px; min-width:0; }
-    .stat-box strong { display:block; font-size:17px; }
-    .stat-box span { display:block; color:var(--muted); font-size:10px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .feed-tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:3px; margin-bottom:8px; scrollbar-width:none; }
-    .feed-tabs::-webkit-scrollbar { display:none; }
-    .feed-tab { border:1px solid var(--border); background:var(--surface); color:var(--muted); border-radius:999px; padding:8px 11px; font-size:11px; font-weight:700; white-space:nowrap; cursor:pointer; }
-    .feed-tab.active { background:rgba(79,156,255,.16); color:#cfe3ff; border-color:rgba(79,156,255,.35); }
-    .gathering-feed { display:grid; gap:8px; }
-    .gathering-card { border:1px solid var(--border); background:linear-gradient(180deg,rgba(26,35,50,.96),rgba(17,24,39,.96)); border-radius:16px; padding:12px; cursor:pointer; transition:transform .15s ease,border-color .15s ease; }
-    .gathering-card:hover { transform:translateY(-1px); border-color:rgba(79,156,255,.35); }
-    .gathering-top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
-    .gathering-creator { color:var(--muted); font-size:11px; }
-    .gathering-text { margin-top:5px; font-weight:700; font-size:14px; line-height:1.35; }
-    .gathering-meta { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
-    .micro-chip { background:rgba(255,255,255,.055); border:1px solid var(--border); color:var(--muted); border-radius:999px; padding:5px 7px; font-size:10px; }
-    .micro-chip.hot { color:#ffd98a; background:rgba(255,190,70,.10); }
-    .micro-chip.going { color:#9fffd1; background:rgba(31,199,122,.10); }
-    .micro-chip.live { color:#ffb3b3; background:rgba(255,107,107,.10); }
-    .attendance-row { display:flex; align-items:center; gap:8px; margin-top:9px; }
-    .attendance-bar { height:6px; flex:1; background:rgba(255,255,255,.07); border-radius:999px; overflow:hidden; }
-    .attendance-fill { height:100%; background:var(--success); border-radius:999px; }
-    .attendance-label { font-size:10px; color:var(--muted); white-space:nowrap; }
-    .progress-card,.missions-card { margin-top:10px; padding:12px; border:1px solid var(--border); background:var(--surface); border-radius:16px; }
-    .progress-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .progress-top strong { display:block; margin-top:2px; font-size:14px; }
-    .level-pill { border-radius:999px; background:rgba(79,156,255,.14); border:1px solid rgba(79,156,255,.25); color:#cfe3ff; padding:6px 9px; font-size:11px; font-weight:800; }
-    .progress-track { height:8px; border-radius:999px; background:rgba(255,255,255,.07); margin-top:10px; overflow:hidden; }
-    .progress-fill { width:0%; height:100%; border-radius:999px; background:var(--primary); transition:width .35s ease; }
-    .progress-meta { display:flex; justify-content:space-between; margin-top:5px; font-size:10px; color:var(--muted); }
-    .streak-row { margin-top:9px; font-size:11px; color:#ffd98a; }
-    .achievement-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:9px; }
-    .achievement { padding:5px 7px; border-radius:999px; font-size:9px; border:1px solid var(--border); background:var(--surface-2); color:var(--muted); }
-    .achievement.unlocked { color:#ffe19a; background:rgba(255,190,70,.10); border-color:rgba(255,190,70,.22); }
-    .missions-title { display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:800; margin-bottom:6px; }
-    .missions-title span { color:var(--muted); font-size:10px; font-weight:500; }
-    .mission { display:flex; align-items:center; gap:9px; padding:8px 0; border-top:1px solid var(--border); }
-    .mission:first-child { border-top:0; }
-    .mission-icon { width:25px; height:25px; border-radius:8px; display:grid; place-items:center; background:var(--surface-2); font-size:12px; flex-shrink:0; }
-    .mission-copy { min-width:0; flex:1; }
-    .mission-copy strong { display:block; font-size:11px; }
-    .mission-copy span { color:var(--muted); font-size:9px; }
-    .mission.done .mission-copy strong { text-decoration:line-through; opacity:.65; }
-    .mission-check { color:var(--success); font-size:13px; }
-    .open-discovery-btn { position:absolute; left:14px; top:86px; z-index:520; border:1px solid var(--border); background:rgba(12,17,23,.9); color:var(--text); border-radius:999px; padding:10px 13px; box-shadow:var(--shadow); backdrop-filter:blur(14px); font-weight:700; display:none; }
-    .open-discovery-btn.visible { display:block; }
-    .hot-marker { filter: drop-shadow(0 0 7px rgba(255,180,50,.7)); }
-    @media (min-width:860px) {
-      .discovery-panel { left:12px; top:86px; }
+
+    .pulse-panel.open,
+    .rewards-panel.open {
+      display: block;
     }
-    @media (max-width:700px) {
-      .discovery-panel { top:76px; left:8px; width:calc(100vw - 16px); max-height:calc(100dvh - 90px); }
-      .open-discovery-btn { left:8px; top:76px; }
+
+    .pulse-panel {
+      top: 86px;
+      max-height: min(62dvh, 620px);
+      overflow-y: auto;
     }
+
+    .rewards-panel {
+      bottom: calc(86px + env(safe-area-inset-bottom));
+      max-height: min(70dvh, 680px);
+      overflow-y: auto;
+    }
+
+    .floating-actions {
+      position: absolute;
+      left: 14px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      z-index: 560;
+      display: grid;
+      gap: 8px;
+    }
+
+    .floating-actions .float-btn {
+      border: 1px solid var(--border);
+      background: rgba(17,24,39,0.94);
+      color: var(--text);
+      min-height: 44px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      font-weight: 700;
+    }
+
+    .floating-actions .float-btn.primary-float {
+      background: var(--primary);
+      border-color: transparent;
+      color: white;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 15px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .panel-close {
+      border: 0;
+      background: var(--surface-2);
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .panel-section {
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-section:last-child {
+      border-bottom: 0;
+    }
+
+    .section-title {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .social-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .social-item:first-of-type {
+      border-top: 0;
+    }
+
+    .social-item-main {
+      min-width: 0;
+    }
+
+    .social-item-title {
+      font-weight: 700;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .social-item-meta {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    .social-item-score {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      padding: 5px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--surface-2);
+      color: var(--muted);
+      margin-right: 5px;
+    }
+
+    .status-badge.hot {
+      color: #ffd66b;
+      background: rgba(255,214,107,0.12);
+    }
+
+    .status-badge.rising {
+      color: #9cc3ff;
+      background: rgba(79,156,255,0.12);
+    }
+
+    .status-badge.live {
+      color: #96ffd0;
+      background: rgba(31,199,122,0.12);
+    }
+
+    .attendance-bar {
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,107,107,0.18);
+      margin-top: 9px;
+    }
+
+    .attendance-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--success);
+      border-radius: inherit;
+      min-width: 2px;
+    }
+
+    .reward-summary {
+      padding: 14px 15px;
+    }
+
+    .reward-level {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .reward-level strong {
+      font-size: 22px;
+    }
+
+    .reward-level span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .xp-track {
+      height: 9px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .xp-track > span {
+      display: block;
+      height: 100%;
+      background: var(--primary);
+      border-radius: inherit;
+      transition: width .3s ease;
+    }
+
+    .reward-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .reward-mini {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px;
+      text-align: center;
+    }
+
+    .reward-mini strong {
+      display: block;
+      font-size: 16px;
+    }
+
+    .reward-mini span {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .leader-row,
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .leader-row:first-of-type,
+    .badge-row:first-of-type {
+      border-top: 0;
+    }
+
+    .leader-rank {
+      width: 24px;
+      text-align: center;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .leader-name {
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .leader-xp {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badge-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-2);
+    }
+
+    .badge-name {
+      flex: 1;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-date {
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .notification-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .notification-row span {
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .small-action {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .panel-empty {
+      color: var(--muted);
+      font-size: 12px;
+      padding: 4px 0;
+    }
+
+    @media (max-width: 700px) {
+      .pulse-panel {
+        top: 76px;
+      }
+
+      .rewards-panel {
+        left: 10px;
+        width: min(350px, calc(100vw - 20px));
+      }
+
+      .floating-actions {
+        left: 10px;
+      }
+    }
+
   </style>
 </head>
 
@@ -934,8 +1208,6 @@
 
       </div>
     </div>
-
-    <button class="open-discovery-btn" id="openDiscoveryBtn" type="button">🔥 What’s happening?</button>
 
     <button
       class="fab hidden"
@@ -1034,49 +1306,6 @@
 
     </section>
 
-
-    <!-- ============================================================
-         LIVE DISCOVERY / RETENTION PANEL
-         ============================================================ -->
-    <section class="discovery-panel" id="discoveryPanel" aria-label="What's happening nearby">
-      <div class="discovery-head">
-        <div>
-          <div class="eyebrow">LIVE NEAR YOU</div>
-          <h2>What’s happening?</h2>
-          <div class="discovery-sub" id="discoverySub">Loading nearby gatherings…</div>
-        </div>
-        <button class="panel-close" id="closeDiscoveryBtn" type="button" aria-label="Close">✕</button>
-      </div>
-
-      <div class="discovery-stats" id="discoveryStats"></div>
-
-      <div class="feed-tabs" id="feedTabs">
-        <button class="feed-tab active" data-feed="hot" type="button">🔥 Trending</button>
-        <button class="feed-tab" data-feed="tonight" type="button">🌙 Tonight</button>
-        <button class="feed-tab" data-feed="new" type="button">🆕 New</button>
-      </div>
-
-      <div class="gathering-feed" id="gatheringFeed"></div>
-
-      <div class="progress-card" id="progressCard">
-        <div class="progress-top">
-          <div>
-            <div class="eyebrow">YOUR WHEREAT PROGRESS</div>
-            <strong id="levelTitle">Newcomer</strong>
-          </div>
-          <div class="level-pill" id="levelPill">Lv. 1</div>
-        </div>
-        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-        <div class="progress-meta"><span id="xpText">0 XP</span><span id="nextLevelText">100 XP to next level</span></div>
-        <div class="streak-row" id="streakRow"></div>
-        <div class="achievement-row" id="achievementRow"></div>
-      </div>
-
-      <div class="missions-card" id="missionsCard">
-        <div class="missions-title">Today <span id="missionResetText"></span></div>
-        <div id="missionsList"></div>
-      </div>
-    </section>
 
     <!-- ============================================================
          PIN DETAILS SHEET
@@ -1225,6 +1454,34 @@
     </div>
 
 
+
+
+    <!-- ============================================================
+         SOCIAL PULSE / REWARDS
+         ============================================================ -->
+
+    <div class="floating-actions">
+      <button class="float-btn hidden" id="pulseBtn" type="button">🔥 What's happening?</button>
+      <button class="float-btn hidden" id="rewardsBtn" type="button">🏆 Rewards</button>
+    </div>
+
+    <section class="pulse-panel" id="pulsePanel" aria-hidden="true">
+      <div class="panel-head">
+        <h3>What's happening?</h3>
+        <button class="panel-close" id="closePulseBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="pulseContent"></div>
+    </section>
+
+    <section class="rewards-panel" id="rewardsPanel" aria-hidden="true">
+      <div class="panel-head">
+        <h3>Your WhereAt</h3>
+        <button class="panel-close" id="closeRewardsBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="rewardsContent"></div>
+    </section>
+
+
     <div
       class="toast"
       id="toast"
@@ -1265,11 +1522,9 @@
     let realtimeChannels = [];
     let toastTimer = null;
     let pendingPinLocation = null;
-    let activeFeed = 'hot';
-    let discoveryOpen = true;
-    let lastKnownPinIds = new Set();
-    let userLocation = null;
-    const WA_STORAGE_KEY = 'whereat_behavior_v1';
+    let rewardsData = null;
+    let previousPinSnapshot = new Map();
+    let notificationsEnabled = false;
 
 
     /* ============================================================
@@ -1336,22 +1591,29 @@
     const startPremiumBtn =
       document.getElementById('startPremiumBtn');
 
-    const discoveryPanel = document.getElementById('discoveryPanel');
-    const discoveryFeed = document.getElementById('gatheringFeed');
-    const discoveryStats = document.getElementById('discoveryStats');
-    const discoverySub = document.getElementById('discoverySub');
-    const levelTitle = document.getElementById('levelTitle');
-    const levelPill = document.getElementById('levelPill');
-    const progressFill = document.getElementById('progressFill');
-    const xpText = document.getElementById('xpText');
-    const nextLevelText = document.getElementById('nextLevelText');
-    const streakRow = document.getElementById('streakRow');
-    const achievementRow = document.getElementById('achievementRow');
-    const missionsList = document.getElementById('missionsList');
-    const missionResetText = document.getElementById('missionResetText');
-    const openDiscoveryBtn = document.getElementById('openDiscoveryBtn');
-    const closeDiscoveryBtn = document.getElementById('closeDiscoveryBtn');
-    const feedTabs = document.getElementById('feedTabs');
+    const pulseBtn =
+      document.getElementById('pulseBtn');
+
+    const rewardsBtn =
+      document.getElementById('rewardsBtn');
+
+    const pulsePanel =
+      document.getElementById('pulsePanel');
+
+    const rewardsPanel =
+      document.getElementById('rewardsPanel');
+
+    const pulseContent =
+      document.getElementById('pulseContent');
+
+    const rewardsContent =
+      document.getElementById('rewardsContent');
+
+    const closePulseBtn =
+      document.getElementById('closePulseBtn');
+
+    const closeRewardsBtn =
+      document.getElementById('closeRewardsBtn');
 
 
     /* ============================================================
@@ -1429,6 +1691,296 @@
         }[c])
       );
 
+    }
+
+
+
+    /* ============================================================
+       SOCIAL / REWARDS HELPERS
+       ============================================================ */
+
+    function pinGoing(pin) {
+      return Number(pin?.going_count || 0);
+    }
+
+    function pinNotGoing(pin) {
+      return Number(pin?.not_going_count || 0);
+    }
+
+    function pinTotalResponses(pin) {
+      return pinGoing(pin) + pinNotGoing(pin);
+    }
+
+    function pinCreatedDate(pin) {
+      return pin?.created_at ? new Date(pin.created_at) : new Date();
+    }
+
+    function isTonight(pin) {
+      if (!pin?.pin_time) return false;
+      const text = String(pin.pin_time).toLowerCase();
+      const h = new Date().getHours();
+      return /pm|am|:/.test(text) && h >= 15;
+    }
+
+    function minutesUntilPinTime(pin) {
+      if (!pin?.pin_time) return null;
+      const text = String(pin.pin_time).trim().toLowerCase();
+      let m = text.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
+      if (!m) return null;
+      let hour = Number(m[1]);
+      const minute = Number(m[2] || 0);
+      const meridiem = m[3];
+      if (meridiem === 'pm' && hour < 12) hour += 12;
+      if (meridiem === 'am' && hour === 12) hour = 0;
+      if (!meridiem && hour > 23) return null;
+      const now = new Date();
+      const target = new Date(now);
+      target.setHours(hour, minute, 0, 0);
+      return Math.round((target - now) / 60000);
+    }
+
+    function pinIsLive(pin) {
+      const mins = minutesUntilPinTime(pin);
+      return mins !== null && mins <= 30 && mins >= -180;
+    }
+
+    function pinIsSoon(pin) {
+      const mins = minutesUntilPinTime(pin);
+      return mins !== null && mins > 0 && mins <= 120;
+    }
+
+    function pinHeatScore(pin) {
+      const ageHours = Math.max(0.25, (Date.now() - pinCreatedDate(pin).getTime()) / 3600000);
+      return pinGoing(pin) * 4 + pinTotalResponses(pin) * 0.7 + (isTonight(pin) ? 4 : 0) + (pinIsSoon(pin) ? 5 : 0) + (pinIsLive(pin) ? 8 : 0) - ageHours * 0.25;
+    }
+
+    function pinLabels(pin) {
+      const labels = [];
+      if (pinIsLive(pin)) labels.push('<span class="status-badge live">● Happening now</span>');
+      else if (pinIsSoon(pin)) labels.push('<span class="status-badge rising">⏱ Starting soon</span>');
+      if (pinGoing(pin) >= 10) labels.push('<span class="status-badge hot">🔥 Popular</span>');
+      else if (pinGoing(pin) >= 5) labels.push('<span class="status-badge rising">↗ Rising</span>');
+      const ageMinutes = (Date.now() - pinCreatedDate(pin).getTime()) / 60000;
+      if (ageMinutes <= 15) labels.push('<span class="status-badge">NEW</span>');
+      return labels.join('');
+    }
+
+    function relativeCreated(pin) {
+      const mins = Math.max(0, Math.floor((Date.now() - pinCreatedDate(pin).getTime()) / 60000));
+      if (mins < 1) return 'just now';
+      if (mins < 60) return `${mins}m ago`;
+      const h = Math.floor(mins / 60);
+      if (h < 24) return `${h}h ago`;
+      return `${Math.floor(h / 24)}d ago`;
+    }
+
+    function pinCountdown(pin) {
+      const mins = minutesUntilPinTime(pin);
+      if (mins === null) return '';
+      if (mins > 0) return `Starts in ${mins < 60 ? mins + 'm' : Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm'}`;
+      if (mins >= -30) return 'Happening now';
+      return `Started ${Math.abs(mins) < 60 ? Math.abs(mins) + 'm' : Math.floor(Math.abs(mins) / 60) + 'h'} ago`;
+    }
+
+    function attendanceHtml(pin) {
+      const going = pinGoing(pin);
+      const no = pinNotGoing(pin);
+      const total = going + no;
+      const pct = total ? Math.round((going / total) * 100) : 0;
+      return `
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-top:10px;">
+          <strong>👥 ${going} Going</strong>
+          <span style="color:var(--muted);">${no} Not Going</span>
+        </div>
+        <div class="attendance-bar"><span style="width:${pct}%"></span></div>
+      `;
+    }
+
+    function openPinFromPanel(pinId) {
+      const pin = pinsCache.find(p => String(p.id) === String(pinId));
+      if (!pin) return;
+      selectedPinId = pin.id;
+      renderPinCard(pin);
+      if (map) map.setView([pin.latitude, pin.longitude], Math.max(map.getZoom(), 15), { animate: true });
+      closePulsePanel();
+    }
+
+    function closePulsePanel() {
+      pulsePanel.classList.remove('open');
+      pulsePanel.setAttribute('aria-hidden', 'true');
+    }
+
+    function closeRewardsPanel() {
+      rewardsPanel.classList.remove('open');
+      rewardsPanel.setAttribute('aria-hidden', 'true');
+    }
+
+    function renderPulse() {
+      if (!currentUser) return;
+      const active = [...pinsCache];
+      const trending = [...active].sort((a,b) => pinHeatScore(b) - pinHeatScore(a)).slice(0, 5);
+      const tonight = active.filter(isTonight).sort((a,b) => pinHeatScore(b) - pinHeatScore(a)).slice(0, 5);
+      const fresh = active.filter(p => (Date.now() - pinCreatedDate(p).getTime()) < 60 * 60000).sort((a,b) => pinCreatedDate(b) - pinCreatedDate(a)).slice(0, 5);
+      const renderItems = (items) => items.length ? items.map(pin => `
+        <div class="social-item" data-pin-id="${escapeHtml(pin.id)}">
+          <div class="social-item-main">
+            <div class="social-item-title">@${escapeHtml(pin.creator_username)}${pin.pin_text ? ' · ' + escapeHtml(pin.pin_text) : ''}</div>
+            <div class="social-item-meta">${pinCountdown(pin) || 'No time set'} · ${relativeCreated(pin)}</div>
+            <div style="margin-top:5px;">${pinLabels(pin)}</div>
+          </div>
+          <div class="social-item-score">👥 ${pinGoing(pin)}</div>
+        </div>
+      `).join('') : '<div class="panel-empty">Nothing here yet.</div>';
+
+      const hour = new Date().getHours();
+      const heading = hour >= 17 ? 'Tonight' : hour >= 12 ? 'This afternoon' : 'Today';
+      pulseContent.innerHTML = `
+        <div class="panel-section">
+          <div class="section-title">🔥 Trending</div>
+          ${renderItems(trending)}
+        </div>
+        <div class="panel-section">
+          <div class="section-title">🌙 ${heading}</div>
+          ${renderItems(tonight)}
+        </div>
+        <div class="panel-section">
+          <div class="section-title">🆕 Just added</div>
+          ${renderItems(fresh)}
+        </div>
+      `;
+      pulseContent.querySelectorAll('[data-pin-id]').forEach(el => el.addEventListener('click', () => openPinFromPanel(el.dataset.pinId)));
+    }
+
+    function xpLevel(xp) {
+      xp = Number(xp || 0);
+      let level = 1;
+      let currentStart = 0;
+      let next = 100;
+      while (xp >= next && level < 100) {
+        level++;
+        currentStart = next;
+        next += Math.max(100, level * 150);
+      }
+      return { level, currentStart, next };
+    }
+
+    const BADGE_META = {
+      first_pin: ['📍', 'First Pin'],
+      first_response: ['🙋', 'First Response'],
+      social_butterfly: ['🦋', 'Social Butterfly'],
+      contributor_10: ['⭐', '10 Pins'],
+      trendsetter: ['🔥', 'Trendsetter'],
+      streak_7: ['🔥', '7-Day Streak']
+    };
+
+    async function loadRewards() {
+      if (!currentUser) return;
+      try {
+        const token = await getAccessToken();
+        if (!token) return;
+        const response = await fetch('/api/rewards', { headers: { 'Authorization': `Bearer ${token}` } });
+        if (!response.ok) return;
+        rewardsData = await response.json();
+        renderRewards();
+      } catch (e) {
+        console.error('Rewards load error:', e);
+      }
+    }
+
+    async function recordActivity() {
+      if (!currentUser) return;
+      try {
+        const token = await getAccessToken();
+        if (!token) return;
+        await fetch('/api/rewards/activity', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
+      } catch (e) {
+        console.error('Activity record error:', e);
+      }
+    }
+
+    function renderRewards() {
+      if (!rewardsData) return;
+      const rewards = rewardsData.rewards || {};
+      const xp = Number(rewards.xp || 0);
+      const lvl = xpLevel(xp);
+      const progress = Math.max(0, Math.min(100, ((xp - lvl.currentStart) / (lvl.next - lvl.currentStart)) * 100));
+      const badges = rewardsData.badges || [];
+      const leaderboard = rewardsData.leaderboard || [];
+      const myRank = rewardsData.my_rank;
+      const badgeHtml = badges.length ? badges.map(b => {
+        const meta = BADGE_META[b.badge_id] || ['🏅', b.badge_id];
+        return `<div class="badge-row"><div class="badge-icon">${meta[0]}</div><div class="badge-name">${escapeHtml(meta[1])}</div><div class="badge-date">${new Date(b.earned_at).toLocaleDateString()}</div></div>`;
+      }).join('') : '<div class="panel-empty">Your first badge appears after your first contribution.</div>';
+      const leaderHtml = leaderboard.length ? leaderboard.map((u, i) => `
+        <div class="leader-row">
+          <div class="leader-rank">${i + 1}</div>
+          <div class="leader-name">@${escapeHtml(u.username || 'user')}${u.id === currentUser.id ? ' · You' : ''}</div>
+          <div class="leader-xp">${Number(u.xp || 0).toLocaleString()} XP</div>
+        </div>
+      `).join('') : '<div class="panel-empty">Leaderboard will appear as people contribute.</div>';
+      const notifSupported = 'Notification' in window;
+      rewardsContent.innerHTML = `
+        <div class="reward-summary">
+          <div class="reward-level">
+            <div><span>LEVEL ${lvl.level}</span><br><strong>${xp.toLocaleString()} XP</strong></div>
+            <div style="text-align:right;"><span>🔥 Streak</span><br><strong>${Number(rewards.current_streak || 0)}</strong></div>
+          </div>
+          <div class="xp-track"><span style="width:${progress}%"></span></div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:var(--muted);"><span>${xp - lvl.currentStart} XP</span><span>${lvl.next - lvl.currentStart} XP to next level</span></div>
+          <div class="reward-mini-grid">
+            <div class="reward-mini"><strong>${Number(rewards.longest_streak || 0)}</strong><span>Best streak</span></div>
+            <div class="reward-mini"><strong>${myRank ? '#' + myRank : '—'}</strong><span>Local rank</span></div>
+            <div class="reward-mini"><strong>${badges.length}</strong><span>Badges</span></div>
+          </div>
+        </div>
+        <div class="panel-section">
+          <div class="section-title">🏆 Local leaderboard</div>
+          ${leaderHtml}
+        </div>
+        <div class="panel-section">
+          <div class="section-title">🏅 Your badges</div>
+          ${badgeHtml}
+        </div>
+        ${notifSupported ? `<div class="panel-section"><div class="notification-row"><span>Get an alert when activity changes while WhereAt is open.</span><button class="small-action" id="notificationBtn">${Notification.permission === 'granted' ? 'Alerts on' : 'Enable alerts'}</button></div></div>` : ''}
+      `;
+      const notificationBtn = document.getElementById('notificationBtn');
+      if (notificationBtn) notificationBtn.addEventListener('click', enableNotifications);
+    }
+
+    async function enableNotifications() {
+      if (!('Notification' in window)) return;
+      try {
+        const permission = await Notification.requestPermission();
+        notificationsEnabled = permission === 'granted';
+        renderRewards();
+        if (notificationsEnabled) showToast('WhereAt alerts enabled.');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function checkPinChangesForNotifications() {
+      if (!notificationsEnabled || Notification.permission !== 'granted') return;
+      const current = new Map(pinsCache.map(p => [String(p.id), { going: pinGoing(p), text: p.pin_text, created: p.created_at }]));
+      for (const [id, snap] of current.entries()) {
+        const old = previousPinSnapshot.get(id);
+        const pin = pinsCache.find(p => String(p.id) === id);
+        if (old && pin && pinGoing(pin) > old.going && pinGoing(pin) >= 5) {
+          new Notification('WhereAt', { body: `🔥 ${pinGoing(pin)} people are going to ${pin.pin_text || 'a gathering nearby'}.` });
+          break;
+        }
+        if (!old && pin && (Date.now() - pinCreatedDate(pin).getTime()) < 30000) {
+          new Notification('WhereAt', { body: `📍 New gathering: ${pin.pin_text || 'something is happening nearby'}.` });
+          break;
+        }
+      }
+      previousPinSnapshot = current;
+    }
+
+    function refreshSocialUI() {
+      renderPulse();
+      renderRewards();
+      checkPinChangesForNotifications();
     }
 
 
@@ -1535,11 +2087,6 @@
       navigator.geolocation.getCurrentPosition(
         (pos) => {
 
-          userLocation = {
-            latitude: pos.coords.latitude,
-            longitude: pos.coords.longitude
-          };
-
           map.setView(
             [
               pos.coords.latitude,
@@ -1615,6 +2162,9 @@
 
       pinCard.classList.remove('open');
       pinCard.innerHTML = '';
+      closePulsePanel();
+      closeRewardsPanel();
+      rewardsData = null;
 
     }
 
@@ -1669,6 +2219,9 @@
         'hidden',
         !loggedIn
       );
+
+      pulseBtn.classList.toggle('hidden', !loggedIn);
+      rewardsBtn.classList.toggle('hidden', !loggedIn);
 
 
       if (loggedIn) {
@@ -2299,8 +2852,13 @@
 
 
       closePinModal();
-      recordBehavior('pin');
-      showToast('Pin dropped for 24 hours.');
+
+      showToast(
+        'Pin dropped for 24 hours.'
+      );
+
+      await recordActivity();
+      await loadRewards();
       await loadPins();
 
     }
@@ -2349,13 +2907,14 @@
       }
 
 
-      recordBehavior('response');
       showToast(
         status === 'going'
-          ? 'You’re going. See who else is in.'
+          ? 'Marked as going.'
           : 'Marked as not going.'
       );
 
+      await recordActivity();
+      await loadRewards();
       await loadPins();
 
     }
@@ -2469,17 +3028,11 @@
       }
 
 
-      const incomingPins = data || [];
-      if (lastKnownPinIds.size) {
-        const newPins = incomingPins.filter(p => !lastKnownPinIds.has(p.id));
-        if (newPins.length) {
-          showToast(newPins.length === 1 ? '🆕 New gathering just appeared.' : `🆕 ${newPins.length} new gatherings just appeared.`);
-        }
-      }
-      lastKnownPinIds = new Set(incomingPins.map(p => p.id));
-      pinsCache = incomingPins;
+      pinsCache =
+        data || [];
 
       renderPins();
+      refreshSocialUI();
 
 
       if (selectedPinId) {
@@ -2516,312 +3069,132 @@
        ============================================================ */
 
     function renderPins() {
+
       markersLayer.clearLayers();
 
+
       pinsCache.forEach((pin) => {
-        const hot = getHotScore(pin) >= 55;
-        const marker = L.marker([pin.latitude, pin.longitude], {
-          title: pin.pin_text || 'WhereAt gathering',
-          riseOnHover: true,
-          zIndexOffset: hot ? 1000 : 0
-        }).addTo(markersLayer);
 
-        if (hot) marker.getElement()?.classList.add('hot-marker');
+        const marker =
+          L.marker([
+            pin.latitude,
+            pin.longitude
+          ]).addTo(
+            markersLayer
+          );
 
-        marker.bindPopup(renderPopupHtml(pin));
-        marker.on('click', () => {
-          selectedPinId = pin.id;
-          recordBehavior('view');
-          renderPinCard(pin);
-          renderDiscovery();
-        });
+
+        marker.bindPopup(`
+
+          <div class="popup-box">
+
+            <strong>
+              @${escapeHtml(
+                pin.creator_username
+              )}
+            </strong>
+
+            ${
+              pin.pin_text
+                ? `
+                  <div class="pin-text">
+                    ${escapeHtml(
+                      pin.pin_text
+                    )}
+                  </div>
+                `
+                : ''
+            }
+
+            ${
+              pin.pin_time
+                ? `
+                  <small>
+                    🕐 ${escapeHtml(
+                      pin.pin_time
+                    )}
+                  </small>
+                `
+                : ''
+            }
+
+            ${
+              pin.address
+                ? `
+                  <small>
+                    📍 ${escapeHtml(
+                      pin.address
+                    )}
+                  </small>
+                `
+                : ''
+            }
+
+            <small>
+              ${escapeHtml(
+                formatRelativeExpiry(
+                  pin.expires_at
+                )
+              )}
+            </small>
+
+
+            <div style="margin:8px 0;">
+              ${pinLabels(pin)}
+            </div>
+
+            ${attendanceHtml(pin)}
+
+
+            <div class="mini-actions">
+
+              <button
+                class="btn primary"
+                onclick="
+                  window.whereAtRespond(
+                    '${pin.id}',
+                    'going'
+                  )
+                "
+              >
+                Going
+              </button>
+
+              <button
+                class="btn ghost"
+                onclick="
+                  window.whereAtRespond(
+                    '${pin.id}',
+                    'not going'
+                  )
+                "
+              >
+                No
+              </button>
+
+            </div>
+
+          </div>
+
+        `);
+
+
+        marker.on(
+          'click',
+          () => {
+
+            selectedPinId =
+              pin.id;
+
+            renderPinCard(pin);
+
+          }
+        );
+
       });
 
-      renderDiscovery();
     }
 
-    function renderPopupHtml(pin) {
-      const hot = getHotScore(pin) >= 55;
-      const live = isHappeningNow(pin);
-      const timeLabel = getPinTimeLabel(pin);
-      return `
-        <div class="popup-box">
-          <strong>@${escapeHtml(pin.creator_username)}</strong>
-          ${pin.pin_text ? `<div class="pin-text">${escapeHtml(pin.pin_text)}</div>` : ''}
-          ${pin.pin_time ? `<small>🕐 ${escapeHtml(pin.pin_time)}</small>` : ''}
-          ${pin.address ? `<small>📍 ${escapeHtml(pin.address)}</small>` : ''}
-          ${live ? '<small style="color:#ff9f9f;font-weight:700;">🔴 Happening now</small>' : ''}
-          ${timeLabel ? `<small>${escapeHtml(timeLabel)}</small>` : ''}
-          <div class="counts"><span>Going ${pin.going_count}</span><span>No ${pin.not_going_count}</span></div>
-          ${hot ? '<small style="color:#ffd98a;font-weight:700;">🔥 Trending</small>' : ''}
-          <div class="mini-actions">
-            <button class="btn primary" onclick="window.whereAtRespond('${pin.id}','going')">Going</button>
-            <button class="btn ghost" onclick="window.whereAtRespond('${pin.id}','not going')">No</button>
-          </div>
-        </div>`;
-    }
-
-    function getHotScore(pin) {
-      const ageHours = Math.max(0.05, (Date.now() - new Date(pin.created_at).getTime()) / 3600000);
-      const going = Number(pin.going_count || 0);
-      const no = Number(pin.not_going_count || 0);
-      const total = going + no;
-      const recency = Math.max(0, 32 - ageHours * 3.5);
-      const attendance = Math.min(42, going * 3.5);
-      const momentum = Math.min(22, total * 1.5);
-      const timeBoost = isHappeningSoon(pin) ? 12 : 0;
-      return recency + attendance + momentum + timeBoost;
-    }
-
-    function isHappeningNow(pin) {
-      if (!pin.pin_time) return false;
-      const d = parsePinTime(pin.pin_time);
-      if (!d) return false;
-      const diff = Math.abs(d.getTime() - Date.now());
-      return diff <= 90 * 60000;
-    }
-
-    function isHappeningSoon(pin) {
-      if (!pin.pin_time) return false;
-      const d = parsePinTime(pin.pin_time);
-      if (!d) return false;
-      const diff = d.getTime() - Date.now();
-      return diff >= -30 * 60000 && diff <= 4 * 3600000;
-    }
-
-    function parsePinTime(value) {
-      if (!value) return null;
-      const raw = String(value).trim();
-      const now = new Date();
-      let m = raw.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
-      if (!m) {
-        const parsed = new Date(raw);
-        return Number.isNaN(parsed.getTime()) ? null : parsed;
-      }
-      let hour = Number(m[1]);
-      const minute = Number(m[2] || 0);
-      const meridiem = (m[3] || '').toLowerCase();
-      if (meridiem === 'pm' && hour < 12) hour += 12;
-      if (meridiem === 'am' && hour === 12) hour = 0;
-      if (hour > 23 || minute > 59) return null;
-      const d = new Date(now);
-      d.setHours(hour, minute, 0, 0);
-      if (d.getTime() < now.getTime() - 3 * 3600000) d.setDate(d.getDate() + 1);
-      return d;
-    }
-
-    function getPinTimeLabel(pin) {
-      if (!pin.pin_time) return '';
-      const d = parsePinTime(pin.pin_time);
-      if (!d) return '';
-      const diff = d.getTime() - Date.now();
-      if (diff > 0 && diff < 24 * 3600000) {
-        const mins = Math.max(1, Math.round(diff / 60000));
-        if (mins < 60) return `Starts in ${mins} min`;
-        const h = Math.floor(mins / 60);
-        const m = mins % 60;
-        return m ? `Starts in ${h}h ${m}m` : `Starts in ${h}h`;
-      }
-      if (isHappeningNow(pin)) return 'Happening now';
-      return '';
-    }
-
-    function distanceMiles(a, b) {
-      if (!a || !b) return Infinity;
-      const R = 3958.8;
-      const p1 = a.latitude * Math.PI / 180;
-      const p2 = b.latitude * Math.PI / 180;
-      const dp = (b.latitude - a.latitude) * Math.PI / 180;
-      const dl = (b.longitude - a.longitude) * Math.PI / 180;
-      const x = Math.sin(dp/2)**2 + Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
-      return 2 * R * Math.asin(Math.sqrt(x));
-    }
-
-    function feedPins() {
-      const now = Date.now();
-      let list = [...pinsCache];
-      if (activeFeed === 'tonight') {
-        list = list.filter(p => {
-          if (!p.pin_time) return true;
-          const d = parsePinTime(p.pin_time);
-          if (!d) return true;
-          const diff = d.getTime() - now;
-          return diff > -3 * 3600000 && diff < 12 * 3600000;
-        });
-        list.sort((a,b) => {
-          const ad = parsePinTime(a.pin_time)?.getTime() ?? Infinity;
-          const bd = parsePinTime(b.pin_time)?.getTime() ?? Infinity;
-          return ad - bd;
-        });
-      } else if (activeFeed === 'new') {
-        list.sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
-      } else {
-        list.sort((a,b) => getHotScore(b) - getHotScore(a));
-      }
-      return list.slice(0, 12);
-    }
-
-    function renderDiscovery() {
-      if (!currentUser || !currentProfile?.username) {
-        discoveryPanel.classList.remove('open');
-        openDiscoveryBtn.classList.remove('visible');
-        return;
-      }
-      if (discoveryOpen) {
-        discoveryPanel.classList.add('open');
-        openDiscoveryBtn.classList.remove('visible');
-      } else {
-        discoveryPanel.classList.remove('open');
-        openDiscoveryBtn.classList.add('visible');
-      }
-
-      const totalGoing = pinsCache.reduce((n,p) => n + Number(p.going_count || 0), 0);
-      const liveCount = pinsCache.filter(isHappeningNow).length;
-      const hotCount = pinsCache.filter(p => getHotScore(p) >= 55).length;
-      discoveryStats.innerHTML = `
-        <div class="stat-box"><strong>${pinsCache.length}</strong><span>active gatherings</span></div>
-        <div class="stat-box"><strong>${totalGoing}</strong><span>people going</span></div>
-        <div class="stat-box"><strong>${liveCount || hotCount}</strong><span>${liveCount ? 'happening now' : 'trending now'}</span></div>`;
-
-      const distText = userLocation ? ' around you' : '';
-      discoverySub.textContent = pinsCache.length ? `${pinsCache.length} active gathering${pinsCache.length === 1 ? '' : 's'}${distText}.` : 'No active gatherings yet. Be the first to start one.';
-
-      const list = feedPins();
-      if (!list.length) {
-        discoveryFeed.innerHTML = `<div class="empty">Nothing here right now. Try another feed or drop a pin.</div>`;
-      } else {
-        discoveryFeed.innerHTML = list.map(renderGatheringCard).join('');
-      }
-      renderLocalProgress();
-      renderMissions();
-    }
-
-    function renderGatheringCard(pin) {
-      const hot = getHotScore(pin) >= 55;
-      const live = isHappeningNow(pin);
-      const soon = isHappeningSoon(pin);
-      const going = Number(pin.going_count || 0);
-      const no = Number(pin.not_going_count || 0);
-      const total = going + no;
-      const ratio = total ? Math.round((going / total) * 100) : 0;
-      const distance = userLocation ? distanceMiles(userLocation, {latitude:Number(pin.latitude),longitude:Number(pin.longitude)}) : Infinity;
-      let distanceText = '';
-      if (Number.isFinite(distance)) distanceText = distance < 0.1 ? 'Nearby' : `${distance.toFixed(1)} mi away`;
-      const creator = escapeHtml(pin.creator_username || 'user');
-      return `
-        <div class="gathering-card" onclick="window.whereAtOpenPin('${pin.id}')">
-          <div class="gathering-top">
-            <div>
-              <div class="gathering-creator">@${creator}</div>
-              <div class="gathering-text">${escapeHtml(pin.pin_text || 'Something is happening here')}</div>
-            </div>
-            <div class="micro-chip ${hot ? 'hot' : live ? 'live' : ''}">${live ? '🔴 LIVE' : hot ? '🔥 HOT' : soon ? '⏳ SOON' : '📍 HERE'}</div>
-          </div>
-          <div class="gathering-meta">
-            <span class="micro-chip going">👥 ${going} Going</span>
-            <span class="micro-chip">${no} Not Going</span>
-            ${pin.pin_time ? `<span class="micro-chip">🕐 ${escapeHtml(pin.pin_time)}</span>` : ''}
-            ${distanceText ? `<span class="micro-chip">${distanceText}</span>` : ''}
-            ${getPinTimeLabel(pin) ? `<span class="micro-chip">${escapeHtml(getPinTimeLabel(pin))}</span>` : ''}
-          </div>
-          <div class="attendance-row">
-            <div class="attendance-bar"><div class="attendance-fill" style="width:${ratio}%;"></div></div>
-            <div class="attendance-label">${total ? ratio + '% going' : 'Be the first'}</div>
-          </div>
-        </div>`;
-    }
-
-    function openPinById(pinId) {
-      const pin = pinsCache.find(p => p.id === pinId);
-      if (!pin) return;
-      selectedPinId = pin.id;
-      map.setView([pin.latitude, pin.longitude], Math.max(map.getZoom(), 15));
-      renderPinCard(pin);
-      recordBehavior('view');
-    }
-
-    function behaviorStorageKey() {
-      return `${WA_STORAGE_KEY}_${currentUser?.id || 'guest'}`;
-    }
-
-    function getBehaviorState() {
-      const fallback = { xp:0, streak:0, lastDay:null, views:0, responses:0, pins:0, todayKey:null, todayViews:0, todayResponses:0, todayPins:0, todayBonusClaimed:false };
-      try { return {...fallback, ...(JSON.parse(localStorage.getItem(behaviorStorageKey()) || '{}'))}; } catch { return fallback; }
-    }
-
-    function saveBehavior(state) { localStorage.setItem(behaviorStorageKey(), JSON.stringify(state)); }
-
-    function dayKey() { { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; } }
-
-    function recordBehavior(type) {
-      if (!currentUser) return;
-      const state = getBehaviorState();
-      const today = dayKey();
-      if (state.todayKey !== today) {
-        const yesterday = new Date();
-        yesterday.setDate(yesterday.getDate()-1);
-        const yd = `${yesterday.getFullYear()}-${String(yesterday.getMonth()+1).padStart(2,'0')}-${String(yesterday.getDate()).padStart(2,'0')}`;
-        state.streak = state.lastDay === yd ? Number(state.streak || 0) + 1 : 1;
-        state.todayKey = today;
-        state.todayViews = 0;
-        state.todayResponses = 0;
-        state.todayPins = 0;
-        state.todayBonusClaimed = false;
-      }
-      if (type === 'view') { state.views++; state.todayViews++; state.xp += 1; }
-      if (type === 'response') { state.responses++; state.todayResponses++; state.xp += 8; }
-      if (type === 'pin') { state.pins++; state.todayPins++; state.xp += 20; }
-
-      let bonusAwarded = false;
-      if (!state.todayBonusClaimed && state.todayViews >= 5 && state.todayResponses >= 1 && state.todayPins >= 1) {
-        state.todayBonusClaimed = true;
-        state.xp += 50;
-        bonusAwarded = true;
-      }
-      state.lastDay = today;
-      saveBehavior(state);
-      renderLocalProgress();
-      renderMissions();
-      if (bonusAwarded) showToast('🎁 Daily mission bonus: +50 XP');
-    }
-
-    function getLevelInfo(xp) {
-      const levels = [
-        [0,'Newcomer'],[100,'Contributor'],[300,'Local Scout'],[700,'Social Insider'],[1500,'Trusted Local'],[3000,'Community Expert'],[6000,'WhereAt Legend']
-      ];
-      let level = 1, title = levels[0][1], currentFloor = 0, nextFloor = 100;
-      for (let i=0;i<levels.length;i++) { if (xp >= levels[i][0]) { level=i+1; title=levels[i][1]; currentFloor=levels[i][0]; nextFloor=levels[i+1]?.[0] ?? levels[i][0] + 3000; } }
-      return {level,title,currentFloor,nextFloor};
-    }
-
-    function renderLocalProgress() {
-      const state=getBehaviorState(); const info=getLevelInfo(Number(state.xp||0));
-      const span=Math.max(1, info.nextFloor-info.currentFloor); const pct=Math.min(100,Math.max(0,((state.xp-info.currentFloor)/span)*100));
-      levelTitle.textContent=info.title; levelPill.textContent=`Lv. ${info.level}`; progressFill.style.width=pct+'%';
-      xpText.textContent=`${Number(state.xp||0)} XP`;
-      nextLevelText.textContent=info.level >= 7 ? 'Max level' : `${Math.max(0,info.nextFloor-state.xp)} XP to next level`;
-      streakRow.textContent=`🔥 ${Number(state.streak||0)} day${Number(state.streak||0)===1?'':'s'} active`;
-      const achievements = [
-        ['📍 First Pin', state.pins >= 1],
-        ['🙋 First Response', state.responses >= 1],
-        ['👀 Explorer', state.views >= 25],
-        ['🔥 7-Day Streak', state.streak >= 7],
-        ['📡 10 Pins', state.pins >= 10],
-        ['⭐ 50 Responses', state.responses >= 50]
-      ];
-      achievementRow.innerHTML = achievements.map(([name,ok]) => `<span class="achievement ${ok?'unlocked':''}">${ok?'✓ ':'🔒 '}${name}</span>`).join('');
-    }
-
-    function renderMissions() {
-      const state=getBehaviorState();
-      const missions=[
-        {icon:'👀',title:'Explore 5 gatherings',desc:`${Math.min(5,state.todayViews||0)}/5 viewed`,done:(state.todayViews||0)>=5},
-        {icon:'🙋',title:'Choose a gathering',desc:`${Math.min(1,state.todayResponses||0)}/1 response`,done:(state.todayResponses||0)>=1},
-        {icon:'📍',title:'Start a gathering',desc:`${Math.min(1,state.todayPins||0)}/1 pin`,done:(state.todayPins||0)>=1}
-      ];
-      missionsList.innerHTML=missions.map(m=>`<div class="mission ${m.done?'done':''}"><div class="mission-icon">${m.icon}</div><div class="mission-copy"><strong>${m.title}</strong><span>${m.desc}${m.done?' · Complete':''}</span></div><div class="mission-check">${m.done?'✓':'+'}</div></div>`).join('');
-      missionResetText.textContent='Resets daily';
-    }
 
     /* ============================================================
        RENDER PIN CARD
@@ -2996,15 +3369,25 @@
 
 
         <div class="chip-row">
-          <div class="chip going">👥 Going ${pin.going_count}</div>
-          <div class="chip not-going">No ${pin.not_going_count}</div>
-          ${getHotScore(pin) >= 55 ? '<div class="chip" style="color:#ffd98a;background:rgba(255,190,70,.10);">🔥 Trending</div>' : ''}
-          ${isHappeningNow(pin) ? '<div class="chip" style="color:#ffb3b3;background:rgba(255,107,107,.10);">🔴 Happening now</div>' : ''}
+
+          <div class="chip going">
+            Going ${pin.going_count}
+          </div>
+
+          <div class="chip not-going">
+            No ${pin.not_going_count}
+          </div>
+
         </div>
 
-        <div class="attendance-row" style="margin-top:0;">
-          <div class="attendance-bar"><div class="attendance-fill" style="width:${(Number(pin.going_count||0)+Number(pin.not_going_count||0)) ? Math.round(Number(pin.going_count||0)/(Number(pin.going_count||0)+Number(pin.not_going_count||0))*100) : 0}%;"></div></div>
-          <div class="attendance-label">${Number(pin.going_count||0)+Number(pin.not_going_count||0) ? Math.round(Number(pin.going_count||0)/(Number(pin.going_count||0)+Number(pin.not_going_count||0))*100)+'% going' : 'Be the first'}</div>
+        <div style="margin:0 0 10px;">
+          ${pinLabels(pin)}
+        </div>
+
+        ${attendanceHtml(pin)}
+
+        <div class="meta" style="margin-top:10px;">
+          Added ${escapeHtml(relativeCreated(pin))}${pinCountdown(pin) ? ' · ' + escapeHtml(pinCountdown(pin)) : ''}
         </div>
 
 
@@ -3181,9 +3564,9 @@
 
         initRealtime();
 
+        await recordActivity();
+        await loadRewards();
         await loadPins();
-        recordBehavior('view');
-        renderDiscovery();
 
       }
 
@@ -3311,23 +3694,25 @@
     );
 
 
-    openDiscoveryBtn.addEventListener('click', () => {
-      discoveryOpen = true;
-      renderDiscovery();
+
+    pulseBtn.addEventListener('click', () => {
+      const opening = !pulsePanel.classList.contains('open');
+      closeRewardsPanel();
+      pulsePanel.classList.toggle('open', opening);
+      pulsePanel.setAttribute('aria-hidden', opening ? 'false' : 'true');
+      if (opening) renderPulse();
     });
 
-    closeDiscoveryBtn.addEventListener('click', () => {
-      discoveryOpen = false;
-      renderDiscovery();
+    rewardsBtn.addEventListener('click', async () => {
+      const opening = !rewardsPanel.classList.contains('open');
+      closePulsePanel();
+      rewardsPanel.classList.toggle('open', opening);
+      rewardsPanel.setAttribute('aria-hidden', opening ? 'false' : 'true');
+      if (opening) await loadRewards();
     });
 
-    feedTabs.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-feed]');
-      if (!btn) return;
-      activeFeed = btn.dataset.feed;
-      document.querySelectorAll('.feed-tab').forEach(b => b.classList.toggle('active', b === btn));
-      renderDiscovery();
-    });
+    closePulseBtn.addEventListener('click', closePulsePanel);
+    closeRewardsBtn.addEventListener('click', closeRewardsPanel);
 
     /* ============================================================
        GLOBAL FUNCTIONS
@@ -3358,10 +3743,6 @@
     window.whereAtClosePinCard =
       () =>
         closePinCard();
-
-    window.whereAtOpenPin =
-      (pinId) =>
-        openPinById(pinId);
 
 
     /* ============================================================
@@ -3395,6 +3776,8 @@
 
               initRealtime();
 
+              await recordActivity();
+              await loadRewards();
               await loadPins();
 
             } else {
@@ -3429,18 +3812,15 @@
 
 
     /* Refresh every 15 seconds */
-    setInterval(() => {
-      loadPins();
-      renderDiscovery();
-    }, 15000);
+    setInterval(
+      () => loadPins(),
+      15000
+    );
 
-    setInterval(() => renderDiscovery(), 30000);
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
-        loadPins();
-        renderDiscovery();
-      }
-    });
+    setInterval(
+      () => loadRewards(),
+      30000
+    );
 
   </script>
 
