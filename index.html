@@ -422,6 +422,38 @@
       font-size: 18px;
     }
 
+    .sheet-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-header h2 {
+      margin: 0;
+    }
+
+    .sheet-close {
+      flex-shrink: 0;
+      border: none;
+      background: var(--surface-3);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      min-height: 32px;
+      padding: 0;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .sheet-close:hover {
+      filter: brightness(1.15);
+    }
+
     .meta {
       color: var(--muted);
       font-size: 13px;
@@ -2225,6 +2257,23 @@
 
 
     /* ============================================================
+       CLOSE PIN CARD
+       ============================================================ */
+
+    function closePinCard() {
+
+      selectedPinId = null;
+
+      pinCard.classList.remove(
+        'open'
+      );
+
+      pinCard.innerHTML = '';
+
+    }
+
+
+    /* ============================================================
        LOAD PINS
        ============================================================ */
 
@@ -2535,11 +2584,24 @@
 
       pinCard.innerHTML = `
 
-        <h2>
-          @${escapeHtml(
-            pin.creator_username
-          )}
-        </h2>
+        <div class="sheet-header">
+
+          <h2>
+            @${escapeHtml(
+              pin.creator_username
+            )}
+          </h2>
+
+          <button
+            class="sheet-close"
+            type="button"
+            aria-label="Close"
+            onclick="window.whereAtClosePinCard()"
+          >
+            ✕
+          </button>
+
+        </div>
 
 
         ${
@@ -2940,6 +3002,11 @@
         saveSocial(
           platform
         );
+
+
+    window.whereAtClosePinCard =
+      () =>
+        closePinCard();
 
 
     /* ============================================================
