@@ -44,6 +44,7 @@
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html,
@@ -63,6 +64,7 @@
     input,
     textarea {
       font: inherit;
+      font-size: 16px;
     }
 
     button {
@@ -93,7 +95,7 @@
     .topbar {
       pointer-events: auto;
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       justify-content: space-between;
       background: rgba(12,17,23,0.82);
@@ -102,6 +104,7 @@
       border-radius: 20px;
       padding: 10px 12px;
       box-shadow: var(--shadow);
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -109,6 +112,7 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      flex: 1 1 auto;
     }
 
     .logo {
@@ -123,6 +127,10 @@
       flex-shrink: 0;
     }
 
+    .brand-text {
+      min-width: 0;
+    }
+
     .brand-text strong,
     .user-meta strong {
       display: block;
@@ -133,6 +141,14 @@
     .user-meta span {
       color: var(--muted);
       font-size: 12px;
+    }
+
+    .brand-text span {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 46vw;
     }
 
     .user-meta {
@@ -187,7 +203,8 @@
       background: none;
       color: #9cc3ff;
       cursor: pointer;
-      padding: 4px 0;
+      padding: 8px 4px;
+      margin: -8px -4px;
       font: inherit;
       font-size: 11px;
       font-weight: 700;
@@ -310,21 +327,29 @@
     }
 
     .auth-screen {
-      inset: 0;
-      margin: auto;
+      top: max(12px, env(safe-area-inset-top));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      margin: auto 0;
       max-width: 480px;
+      width: calc(100% - 24px);
       height: fit-content;
+      max-height: calc(100dvh - 24px);
       background: rgba(12,17,23,0.92);
       border: 1px solid var(--border);
       border-radius: 28px;
       padding: 22px;
       box-shadow: var(--shadow);
       backdrop-filter: blur(16px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .auth-screen h1 {
       margin: 0 0 8px;
-      font-size: 30px;
+      font-size: clamp(24px, 6vw, 30px);
+      line-height: 1.15;
     }
 
     .auth-screen p {
@@ -344,6 +369,7 @@
       font-size: 12px;
       color: var(--muted);
       margin-top: 12px;
+      line-height: 1.4;
     }
 
     .google-btn {
@@ -497,6 +523,8 @@
 
     .pin-modal-card {
       width: min(100%, 420px);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
       background: rgba(17,24,39,0.98);
       border: 1px solid var(--border);
       border-radius: 22px;
@@ -644,6 +672,71 @@
       .auth-screen h1 {
         font-size: 26px;
       }
+
+      .pin-modal-card {
+        max-height: calc(100dvh - 32px);
+        overflow-y: auto;
+      }
+    }
+
+    /* Small phones: tighten spacing further */
+    @media (max-width: 380px) {
+      .overlay-top {
+        padding: max(8px, env(safe-area-inset-top)) 8px 0;
+      }
+
+      .topbar {
+        padding: 8px 8px;
+        border-radius: 16px;
+      }
+
+      .logo {
+        width: 32px;
+        height: 32px;
+        border-radius: 11px;
+        font-size: 14px;
+      }
+
+      .brand-text span {
+        display: none;
+      }
+
+      .btn {
+        padding: 10px 11px;
+        min-height: 40px;
+        font-size: 13px;
+      }
+
+      #premiumBtn {
+        font-size: 11px;
+        padding: 9px 10px;
+      }
+
+      .auth-screen {
+        padding: 16px;
+        border-radius: 22px;
+      }
+    }
+
+    /* Short viewports: landscape phones, or keyboard open */
+    @media (max-height: 640px) {
+      .auth-screen h1 {
+        font-size: 20px;
+        margin-bottom: 4px;
+      }
+
+      .auth-screen p {
+        margin-bottom: 10px;
+      }
+
+      .sheet {
+        max-height: 60dvh;
+      }
+
+      .pin-modal-card {
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+      }
     }
 
     @media (min-width: 860px) {
@@ -665,7 +758,22 @@
 
       .auth-screen {
         top: 50%;
+        bottom: auto;
         transform: translateY(-50%);
+        margin: 0 auto;
+      }
+
+      .brand-text span {
+        max-width: 220px;
+      }
+
+      .user-meta {
+        max-width: 220px;
+      }
+
+      #premiumBtn {
+        font-size: 13px;
+        padding: 12px 14px;
       }
     }
   </style>
